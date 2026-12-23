@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 
 private val Blue = Color(0xFF1769AA)
 private val IncomeGreen = Color(0xFF159957)
@@ -719,6 +722,70 @@ private fun TransactionCard(item: Transaction) {
                     color = Blue
                 )
             }
+        }
+    }
+}
+@Composable
+private fun IncomeExpenseChart(
+    income: Double,
+    expense: Double
+) {
+    val maxValue = maxOf(income, expense, 1.0)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("نمودار درآمد و هزینه", color = Blue, fontSize = 19.sp)
+
+            Spacer(Modifier.height(16.dp))
+
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+            ) {
+                val barWidth = size.width * 0.22f
+                val incomeHeight =
+                    (income / maxValue).toFloat() * size.height * 0.85f
+                val expenseHeight =
+                    (expense / maxValue).toFloat() * size.height * 0.85f
+
+                drawRoundRect(
+                    color = IncomeGreen,
+                    topLeft = Offset(
+                        size.width * 0.20f,
+                        size.height - incomeHeight
+                    ),
+                    size = Size(barWidth, incomeHeight),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f)
+                )
+
+                drawRoundRect(
+                    color = ExpenseRed,
+                    topLeft = Offset(
+                        size.width * 0.62f,
+                        size.height - expenseHeight
+                    ),
+                    size = Size(barWidth, expenseHeight),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f)
+                )
+            }
+
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Text("درآمد", color = IncomeGreen)
+                Text("هزینه", color = ExpenseRed)
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Text("مجموع درآمد: $income", color = IncomeGreen)
+            Text("مجموع هزینه: $expense", color = ExpenseRed)
         }
     }
 }
