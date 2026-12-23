@@ -485,27 +485,22 @@ fun HesabBanScreen() {
                     }
                 }
 
-                "گزارش کلی" -> {
-                    Text("گزارش کلی", color = Blue, fontSize = 24.sp)
-                    Spacer(Modifier.height(16.dp))
+            "گزارش کلی" -> {
+    Text("گزارش کلی", color = Blue, fontSize = 24.sp)
+    Spacer(Modifier.height(16.dp))
 
-                    Text(
-                        "مجموع درآمد: $totalIncome",
-                        fontSize = 18.sp,
-                        color = IncomeGreen
-                    )
+    IncomeExpenseChart(
+        income = totalIncome,
+        expense = totalExpense
+    )
 
-                    Text(
-                        "مجموع هزینه: $totalExpense",
-                        fontSize = 18.sp,
-                        color = ExpenseRed
-                    )
+    Spacer(Modifier.height(12.dp))
 
-                    Text(
-                        "تعداد تراکنش‌ها: ${transactions.size}",
-                        fontSize = 18.sp
-                    )
-                }
+    Text(
+        "تعداد تراکنش‌ها: ${transactions.size}",
+        fontSize = 18.sp
+    )
+            }
 
                 "تراکنش‌های ثبت‌شده" -> {
                     Text(
