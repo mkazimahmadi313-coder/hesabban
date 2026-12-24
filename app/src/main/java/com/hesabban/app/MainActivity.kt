@@ -1290,8 +1290,9 @@ private fun IncomeExpenseChart(
             containerColor = Color.White
         )
     ) {
-        Column(Modifier.padding(14.dp)) {
-
+        Column(
+            Modifier.padding(14.dp)
+        ) {
             Text(
                 "نمودار درآمد و هزینه",
                 color = Blue,
@@ -1299,78 +1300,115 @@ private fun IncomeExpenseChart(
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(Modifier.height(12.dp))
-
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(165.dp)
-            ) {
-                val barWidth = size.width * 0.12f
-
-                val incomeHeight =
-                    (income / maxValue).toFloat() *
-                        size.height * 0.85f
-
-                val expenseHeight =
-                    (expense / maxValue).toFloat() *
-                        size.height * 0.85f
-
-                drawRoundRect(
-                    color = IncomeGreen,
-                    topLeft = Offset(
-                        size.width * 0.68f,
-                        size.height - incomeHeight
-                    ),
-                    size = Size(barWidth, incomeHeight),
-                    cornerRadius =
-                        androidx.compose.ui.geometry.CornerRadius(14f)
-                )
-
-                drawRoundRect(
-                    color = ExpenseRed,
-                    topLeft = Offset(
-                        size.width * 0.20f,
-                        size.height - expenseHeight
-                    ),
-                    size = Size(barWidth, expenseHeight),
-                    cornerRadius =
-                        androidx.compose.ui.geometry.CornerRadius(14f)
-                )
-            }
+            Spacer(Modifier.height(16.dp))
 
             Row(
-                Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                Text(
-                    "درآمد",
-                    color = IncomeGreen,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
 
-                Text(
-                    "هزینه",
-                    color = ExpenseRed,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                // ستون درآمد
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(165.dp)
+                    ) {
+                        val barWidth = size.width * 0.42f
+
+                        val barHeight =
+                            (income / maxValue).toFloat() *
+                                size.height * 0.85f
+
+                        if (income > 0) {
+                            drawRoundRect(
+                                color = IncomeGreen,
+                                topLeft = Offset(
+                                    (size.width - barWidth) / 2,
+                                    size.height - barHeight
+                                ),
+                                size = Size(
+                                    barWidth,
+                                    barHeight
+                                ),
+                                cornerRadius =
+                                    androidx.compose.ui.geometry.CornerRadius(14f)
+                            )
+                        }
+                    }
+
+                    Text(
+                        "درآمد",
+                        color = IncomeGreen,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(Modifier.height(5.dp))
+
+                    Text(
+                        formatWholeNumber(income),
+                        color = IncomeGreen,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                // ستون هزینه
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(165.dp)
+                    ) {
+                        val barWidth = size.width * 0.42f
+
+                        val barHeight =
+                            (expense / maxValue).toFloat() *
+                                size.height * 0.85f
+
+                        if (expense > 0) {
+                            drawRoundRect(
+                                color = ExpenseRed,
+                                topLeft = Offset(
+                                    (size.width - barWidth) / 2,
+                                    size.height - barHeight
+                                ),
+                                size = Size(
+                                    barWidth,
+                                    barHeight
+                                ),
+                                cornerRadius =
+                                    androidx.compose.ui.geometry.CornerRadius(14f)
+                            )
+                        }
+                    }
+
+                    Text(
+                        "هزینه",
+                        color = ExpenseRed,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(Modifier.height(5.dp))
+
+                    Text(
+                        formatWholeNumber(expense),
+                        color = ExpenseRed,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
-
-            Spacer(Modifier.height(10.dp))
-
-            Text(
-                "مجموع درآمد: ${formatWholeNumber(income)}",
-                color = IncomeGreen,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                "مجموع هزینه: ${formatWholeNumber(expense)}",
-                color = ExpenseRed,
-                fontWeight = FontWeight.Bold
-            )
         }
     }
 }
