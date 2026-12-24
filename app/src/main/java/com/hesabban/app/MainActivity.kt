@@ -40,6 +40,7 @@ import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
+import java.util.Locale
 
 private val Blue = Color(0xFF1769AA)
 private val IncomeGreen = Color(0xFF159957)
@@ -71,6 +72,14 @@ private fun normalizeNumber(value: String): String {
             else -> c
         }
     }.joinToString("").replace(",", "").replace("٬", "")
+}
+
+private fun formatWholeNumber(value: Double): String {
+    return String.format(
+        Locale.US,
+        "%.0f",
+        value
+    )
 }
 
 private fun gregorianToJalali(
@@ -474,7 +483,7 @@ fun HesabBanScreen() {
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number
+                                        keyboardType = KeyboardType.Text
                                     )
                                 )
 
@@ -747,7 +756,7 @@ fun HesabBanScreen() {
                                     label = { Text("از تاریخ شمسی") },
                                     modifier = Modifier.fillMaxWidth(),
                                     keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number
+                                        keyboardType = KeyboardType.Text
                                     )
                                 )
 
@@ -764,7 +773,7 @@ fun HesabBanScreen() {
                                     label = { Text("تا تاریخ شمسی") },
                                     modifier = Modifier.fillMaxWidth(),
                                     keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number
+                                        keyboardType = KeyboardType.Text
                                     )
                                 )
 
@@ -977,7 +986,6 @@ fun HesabBanScreen() {
             }
         }
 
-        // منوی آبی
         if (menuOpen) {
             Box(
                 Modifier
@@ -1057,7 +1065,6 @@ fun HesabBanScreen() {
             }
         }
 
-        // تأیید حذف گروهی
         if (showBulkDeleteDialog) {
             AlertDialog(
                 onDismissRequest = {
@@ -1104,7 +1111,6 @@ fun HesabBanScreen() {
     }
 }
 
-// جدول تراکنش‌ها با قابلیت حذف تکی
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TransactionsTable(
@@ -1355,13 +1361,13 @@ private fun IncomeExpenseChart(
             Spacer(Modifier.height(10.dp))
 
             Text(
-                "مجموع درآمد: $income",
+                "مجموع درآمد: ${formatWholeNumber(income)}",
                 color = IncomeGreen,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                "مجموع هزینه: $expense",
+                "مجموع هزینه: ${formatWholeNumber(expense)}",
                 color = ExpenseRed,
                 fontWeight = FontWeight.Bold
             )
