@@ -1,11 +1,13 @@
-
 package com.hesabban.app
-import androidx.compose.ui.unit.LayoutDirection
+
 import android.os.Bundle
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,21 +18,25 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 
 private val Blue = Color(0xFF1769AA)
 private val IncomeGreen = Color(0xFF159957)
 private val ExpenseRed = Color(0xFFE53935)
 private val PageBg = Color(0xFFF2F7FC)
+
+private const val SUCCESS_MESSAGE = "تراکنش با موفقیت ذخیره شد"
 
 data class Transaction(
     val type: String,
@@ -56,8 +62,16 @@ private fun normalizeNumber(value: String): String {
     }.joinToString("").replace(",", "").replace("٬", "")
 }
 
-private fun gregorianToJalali(gy0: Int, gm: Int, gd: Int): String {
-    val gdm = intArrayOf(0,31,59,90,120,151,181,212,243,273,304,334)
+private fun gregorianToJalali(
+    gy0: Int,
+    gm: Int,
+    gd: Int
+): String {
+    val gdm = intArrayOf(
+        0, 31, 59, 90, 120, 151,
+        181, 212, 243, 273, 304, 334
+    )
+
     val gy2 = if (gm > 2) gy0 + 1 else gy0
 
     var days = 355666 + 365 * gy0 +
@@ -90,6 +104,7 @@ private fun gregorianToJalali(gy0: Int, gm: Int, gd: Int): String {
 
 private fun todayJalali(): String {
     val c = Calendar.getInstance()
+
     return gregorianToJalali(
         c.get(Calendar.YEAR),
         c.get(Calendar.MONTH) + 1,
@@ -112,7 +127,10 @@ private fun convertOldDate(date: String): String {
     }
 }
 
-private fun saveTransactions(context: Context, items: List<Transaction>) {
+private fun saveTransactions(
+    context: Context,
+    items: List<Transaction>
+) {
     val array = JSONArray()
 
     items.forEach {
@@ -128,8 +146,10 @@ private fun saveTransactions(context: Context, items: List<Transaction>) {
         array.put(obj)
     }
 
-    context.getSharedPreferences("hesabban_data", Context.MODE_PRIVATE)
-        .edit()
+    context.getSharedPreferences(
+        "hesabban_data",
+        Context.MODE_PRIVATE
+    ).edit()
         .putString("transactions", array.toString())
         .apply()
 }
@@ -212,19 +232,32 @@ fun HesabBanScreen() {
     var startDate by remember { mutableStateOf("") }
     var endDate by remember { mutableStateOf("") }
 
+    LaunchedEffect(message) {
+        if (message.isNotBlank()) {
+            delay(3000)
+            message = ""
+        }
+    }
+
     val totalIncome = transactions
         .filter { it.type == "درآمد" }
-        .sumOf { normalizeNumber(it.amount).toDoubleOrNull() ?: 0.0 }
+        .sumOf {
+            normalizeNumber(it.amount).toDoubleOrNull() ?: 0.0
+        }
 
     val totalExpense = transactions
         .filter { it.type == "هزینه" }
-        .sumOf { normalizeNumber(it.amount).toDoubleOrNull() ?: 0.0 }
+        .sumOf {
+            normalizeNumber(it.amount).toDoubleOrNull() ?: 0.0
+        }
 
     val filteredTransactions = transactions.filter { item ->
         val typeOk = searchType == "همه" || item.type == searchType
 
         val amountOk = searchAmount.isBlank() ||
-            normalizeNumber(item.amount).contains(normalizeNumber(searchAmount))
+            normalizeNumber(item.amount).contains(
+                normalizeNumber(searchAmount)
+            )
 
         val transactionDate = normalizeNumber(item.date)
         val start = normalizeNumber(startDate)
@@ -237,440 +270,551 @@ fun HesabBanScreen() {
         typeOk && amountOk && dateOk
     }
 
-    Column(
+    Box(
         Modifier
             .fillMaxSize()
             .background(PageBg)
     ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(Color.White)
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("حساب‌بان", color = Blue, fontSize = 25.sp)
+        Column(Modifier.fillMaxSize()) {
 
-            TextButton(onClick = { menuOpen = !menuOpen }) {
-                Text("☰", fontSize = 28.sp, color = Blue)
-            }
-        }
+            // نوار بالای برنامه
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(66.dp)
+                    .background(Color.White)
+                    .padding(horizontal = 10.dp)
+            ) {
+                Text(
+                    text = "HesabBan",
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Blue,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontFamily = FontFamily.SansSerif
+                )
 
-        if (menuOpen) {
-    Card(
-        modifier = Modifier
-            .width(240.dp)
-            .padding(end = 12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
-    ) {
-        Column(Modifier.padding(8.dp)) {
-            listOf(
-                "خانه",
-                "گزارش کلی",
-                "تراکنش‌های ثبت‌شده",
-                "جستجو",
-                "نرخ دلار"
-            ).forEach { menuItem ->
                 TextButton(
                     onClick = {
-                        page = menuItem
-                        menuOpen = false
+                        menuOpen = true
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.align(Alignment.CenterEnd)
                 ) {
                     Text(
-                        menuItem,
-                        color = Blue,
-                        fontSize = 17.sp
-                    )
-                }
-            }
-        }
-    }
-        }
-
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(14.dp)
-        ) {
-            when (page) {
-                "خانه" -> {
-                    Text(
-                        "مدیریت درآمد و هزینه",
-                        color = Blue,
-                        fontSize = 19.sp
-                    )
-
-                    Spacer(Modifier.height(12.dp))
-
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.White
-                        )
-                    ) {
-                        Column(Modifier.padding(14.dp)) {
-                            Text("نوع تراکنش", color = Blue)
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                listOf("درآمد", "هزینه").forEach { t ->
-                                    FilterChip(
-                                        selected = type == t,
-                                        onClick = { type = t },
-                                        label = { Text(t) },
-                                        leadingIcon = {
-                                            Box(
-                                                Modifier
-                                                    .size(9.dp)
-                                                    .background(
-                                                        if (t == "درآمد")
-                                                            IncomeGreen
-                                                        else
-                                                            ExpenseRed,
-                                                        CircleShape
-                                                    )
-                                            )
-                                        }
-                                    )
-                                }
-                            }
-
-                            Spacer(Modifier.height(12.dp))
-
-                            OutlinedTextField(
-                                value = amount,
-                                onValueChange = {
-                                    amount = normalizeNumber(it)
-                                        .filter { c -> c.isDigit() || c == '.' }
-                                },
-                                label = { Text("مبلغ") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                )
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
-                            OutlinedTextField(
-                                value = date,
-                                onValueChange = {
-                                    date = normalizeNumber(it)
-                                        .filter { c -> c.isDigit() || c == '/' }
-                                },
-                                label = { Text("تاریخ شمسی (مثلاً ۱۴۰۵/۱۰/۰۲)") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                )
-                            )
-
-                            Spacer(Modifier.height(12.dp))
-
-                            Text("حساب مربوطه", color = Blue)
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                listOf("نقدی", "بانکی", "دلار").forEach {
-                                    FilterChip(
-                                        selected = account == it,
-                                        onClick = { account = it },
-                                        label = { Text(it) }
-                                    )
-                                }
-                            }
-
-                            if (type == "هزینه") {
-                                Spacer(Modifier.height(8.dp))
-
-                                OutlinedTextField(
-                                    value = place,
-                                    onValueChange = { place = it },
-                                    label = { Text("محل خرج") },
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-
-                                Spacer(Modifier.height(8.dp))
-
-                                OutlinedTextField(
-                                    value = reason,
-                                    onValueChange = { reason = it },
-                                    label = { Text("علت خرج") },
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-
-                            Spacer(Modifier.height(8.dp))
-
-                            OutlinedTextField(
-                                value = description,
-                                onValueChange = { description = it },
-                                label = { Text("توضیحات (اختیاری)") },
-                                modifier = Modifier.fillMaxWidth(),
-                                minLines = 2
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
-                            OutlinedTextField(
-                                value = dollarRate,
-                                onValueChange = {
-                                    dollarRate = normalizeNumber(it)
-                                        .filter { c -> c.isDigit() || c == '.' }
-                                },
-                                label = { Text("نرخ دلار (اختیاری)") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                )
-                            )
-
-                            Spacer(Modifier.height(16.dp))
-
-                            Button(
-                                onClick = {
-                                    val number =
-                                        normalizeNumber(amount).toDoubleOrNull()
-
-                                    val validDate =
-                                        Regex("""\d{4}/\d{2}/\d{2}""")
-                                            .matches(date) &&
-                                        date.split("/").let { parts ->
-                                            val month = parts[1].toIntOrNull() ?: 0
-                                            val day = parts[2].toIntOrNull() ?: 0
-                                            month in 1..12 && day in 1..31
-                                        }
-
-                                    if (number == null || number <= 0 || !validDate) {
-                                        message = "مبلغ معتبر و تاریخ شمسی را وارد کنید"
-                                    } else {
-                                        val item = Transaction(
-                                            type = type,
-                                            amount = amount,
-                                            date = date,
-                                            account = account,
-                                            place = place,
-                                            reason = reason,
-                                            description = description,
-                                            dollarRate = dollarRate
-                                        )
-
-                                        transactions.add(0, item)
-                                        saveTransactions(context, transactions)
-
-                                        amount = ""
-                                        place = ""
-                                        reason = ""
-                                        description = ""
-                                        dollarRate = ""
-                                        date = todayJalali()
-                                        message = "تراکنش با موفقیت ذخیره شد"
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(52.dp)
-                            ) {
-                                Text("ثبت تراکنش")
-                            }
-
-                            if (message.isNotEmpty()) {
-                                Spacer(Modifier.height(8.dp))
-                                Text(message, color = Blue)
-                            }
-                        }
-                    }
-                }
-
-            "گزارش کلی" -> {
-    Text("گزارش کلی", color = Blue, fontSize = 24.sp)
-    Spacer(Modifier.height(16.dp))
-
-    IncomeExpenseChart(
-        income = totalIncome,
-        expense = totalExpense
-    )
-
-    Spacer(Modifier.height(12.dp))
-
-    Text(
-        "تعداد تراکنش‌ها: ${transactions.size}",
-        fontSize = 18.sp
-    )
-            }
-
-                "تراکنش‌های ثبت‌شده" -> {
-                    Text(
-                        "تراکنش‌های ثبت‌شده",
-                        color = Blue,
-                        fontSize = 23.sp
-                    )
-
-                    Spacer(Modifier.height(12.dp))
-
-                    if (transactions.isEmpty()) {
-                        Text("هنوز تراکنشی ثبت نشده است")
-                    }
-
-                    transactions.forEach { item ->
-                        TransactionCard(item)
-                    }
-                }
-
-                "جستجو" -> {
-                    Text(
-                        "جستجوی درآمد و هزینه",
-                        color = Blue,
-                        fontSize = 23.sp
-                    )
-
-                    Spacer(Modifier.height(12.dp))
-
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.White
-                        )
-                    ) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text("نوع تراکنش")
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                listOf("همه", "درآمد", "هزینه").forEach {
-                                    FilterChip(
-                                        selected = searchType == it,
-                                        onClick = { searchType = it },
-                                        label = { Text(it) }
-                                    )
-                                }
-                            }
-
-                            Spacer(Modifier.height(8.dp))
-
-                            OutlinedTextField(
-                                value = searchAmount,
-                                onValueChange = {
-                                    searchAmount = normalizeNumber(it)
-                                        .filter { c -> c.isDigit() || c == '.' }
-                                },
-                                label = { Text("جستجو بر اساس مبلغ") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                )
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
-                            OutlinedTextField(
-                                value = startDate,
-                                onValueChange = {
-                                    startDate = normalizeNumber(it)
-                                        .filter { c -> c.isDigit() || c == '/' }
-                                },
-                                label = { Text("از تاریخ شمسی") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                )
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
-                            OutlinedTextField(
-                                value = endDate,
-                                onValueChange = {
-                                    endDate = normalizeNumber(it)
-                                        .filter { c -> c.isDigit() || c == '/' }
-                                },
-                                label = { Text("تا تاریخ شمسی") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                )
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
-                            TextButton(
-                                onClick = {
-                                    searchType = "همه"
-                                    searchAmount = ""
-                                    startDate = ""
-                                    endDate = ""
-                                }
-                            ) {
-                                Text("پاک کردن فیلترها")
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-
-                    Text(
-                        "نتایج: ${filteredTransactions.size} تراکنش",
+                        "☰",
+                        fontSize = 30.sp,
                         color = Blue
                     )
-
-                    filteredTransactions.forEach { item ->
-                        TransactionCard(item)
-                    }
                 }
+            }
 
-                "نرخ دلار" -> {
-                    Text(
-                        "نرخ دلار ثبت‌شده",
-                        color = Blue,
-                        fontSize = 24.sp
-                    )
+            // محتوای صفحات
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(14.dp)
+            ) {
+                when (page) {
 
-                    Spacer(Modifier.height(12.dp))
+                    "خانه" -> {
+                        Text(
+                            "مدیریت درآمد و هزینه",
+                            color = Blue,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold
+                        )
 
-                    val rates = transactions.filter {
-                        it.dollarRate.isNotBlank()
-                    }
+                        Spacer(Modifier.height(12.dp))
 
-                    if (rates.isEmpty()) {
-                        Text("هنوز نرخی ثبت نشده است")
-                    }
-
-                    rates.forEach {
                         Card(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 5.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
+                            )
+                        ) {
+                            Column(Modifier.padding(14.dp)) {
+
+                                Text("نوع تراکنش", color = Blue)
+
+                                Row(
+                                    horizontalArrangement =
+                                        Arrangement.spacedBy(8.dp)
+                                ) {
+                                    listOf("درآمد", "هزینه").forEach { t ->
+                                        FilterChip(
+                                            selected = type == t,
+                                            onClick = { type = t },
+                                            label = { Text(t) },
+                                            leadingIcon = {
+                                                Box(
+                                                    Modifier
+                                                        .size(9.dp)
+                                                        .background(
+                                                            if (t == "درآمد")
+                                                                IncomeGreen
+                                                            else
+                                                                ExpenseRed,
+                                                            CircleShape
+                                                        )
+                                                )
+                                            }
+                                        )
+                                    }
+                                }
+
+                                Spacer(Modifier.height(12.dp))
+
+                                OutlinedTextField(
+                                    value = amount,
+                                    onValueChange = {
+                                        amount = normalizeNumber(it)
+                                            .filter {
+                                                c -> c.isDigit() || c == '.'
+                                            }
+                                    },
+                                    label = { Text("مبلغ") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
+                                )
+
+                                Spacer(Modifier.height(8.dp))
+
+                                OutlinedTextField(
+                                    value = date,
+                                    onValueChange = {
+                                        date = normalizeNumber(it)
+                                            .filter {
+                                                c -> c.isDigit() || c == '/'
+                                            }
+                                    },
+                                    label = {
+                                        Text("تاریخ شمسی (مثلاً ۱۴۰۵/۱۰/۰۲)")
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
+                                )
+
+                                Spacer(Modifier.height(12.dp))
+
+                                Text("حساب مربوطه", color = Blue)
+
+                                Row(
+                                    horizontalArrangement =
+                                        Arrangement.spacedBy(4.dp)
+                                ) {
+                                    listOf("نقدی", "بانکی", "دلار").forEach {
+                                        FilterChip(
+                                            selected = account == it,
+                                            onClick = { account = it },
+                                            label = { Text(it) }
+                                        )
+                                    }
+                                }
+
+                                if (type == "هزینه") {
+                                    Spacer(Modifier.height(8.dp))
+
+                                    OutlinedTextField(
+                                        value = place,
+                                        onValueChange = { place = it },
+                                        label = { Text("محل خرج") },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+
+                                    Spacer(Modifier.height(8.dp))
+
+                                    OutlinedTextField(
+                                        value = reason,
+                                        onValueChange = { reason = it },
+                                        label = { Text("علت خرج") },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+
+                                Spacer(Modifier.height(8.dp))
+
+                                OutlinedTextField(
+                                    value = description,
+                                    onValueChange = { description = it },
+                                    label = {
+                                        Text("توضیحات (اختیاری)")
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    minLines = 2
+                                )
+
+                                Spacer(Modifier.height(8.dp))
+
+                                OutlinedTextField(
+                                    value = dollarRate,
+                                    onValueChange = {
+                                        dollarRate = normalizeNumber(it)
+                                            .filter {
+                                                c -> c.isDigit() || c == '.'
+                                            }
+                                    },
+                                    label = {
+                                        Text("نرخ دلار (اختیاری)")
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
+                                )
+
+                                Spacer(Modifier.height(16.dp))
+
+                                Button(
+                                    onClick = {
+                                        val number =
+                                            normalizeNumber(amount)
+                                                .toDoubleOrNull()
+
+                                        val validDate =
+                                            Regex("""\d{4}/\d{2}/\d{2}""")
+                                                .matches(date) &&
+                                            date.split("/").let { parts ->
+                                                val month =
+                                                    parts[1].toIntOrNull() ?: 0
+                                                val day =
+                                                    parts[2].toIntOrNull() ?: 0
+                                                month in 1..12 && day in 1..31
+                                            }
+
+                                        if (
+                                            number == null ||
+                                            number <= 0 ||
+                                            !validDate
+                                        ) {
+                                            message =
+                                                "مبلغ معتبر و تاریخ شمسی را وارد کنید"
+                                        } else {
+                                            val item = Transaction(
+                                                type = type,
+                                                amount = amount,
+                                                date = date,
+                                                account = account,
+                                                place = place,
+                                                reason = reason,
+                                                description = description,
+                                                dollarRate = dollarRate
+                                            )
+
+                                            transactions.add(0, item)
+                                            saveTransactions(
+                                                context,
+                                                transactions
+                                            )
+
+                                            amount = ""
+                                            place = ""
+                                            reason = ""
+                                            description = ""
+                                            dollarRate = ""
+                                            date = todayJalali()
+
+                                            message = SUCCESS_MESSAGE
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(52.dp)
+                                ) {
+                                    Text("ثبت تراکنش")
+                                }
+
+                                if (message.isNotEmpty()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        message,
+                                        color = if (
+                                            message == SUCCESS_MESSAGE
+                                        ) IncomeGreen else ExpenseRed
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    "گزارش کلی" -> {
+                        Text(
+                            "گزارش کلی",
+                            color = Blue,
+                            fontSize = 24.sp
+                        )
+
+                        Spacer(Modifier.height(16.dp))
+
+                        IncomeExpenseChart(
+                            income = totalIncome,
+                            expense = totalExpense
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        Text(
+                            "تعداد تراکنش‌ها: ${transactions.size}",
+                            fontSize = 18.sp
+                        )
+                    }
+
+                    "تراکنش‌های ثبت‌شده" -> {
+                        Text(
+                            "تراکنش‌های ثبت‌شده",
+                            color = Blue,
+                            fontSize = 23.sp
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        if (transactions.isEmpty()) {
+                            Text("هنوز تراکنشی ثبت نشده است")
+                        }
+
+                        transactions.forEach { item ->
+                            TransactionCard(item)
+                        }
+                    }
+
+                    "جستجو" -> {
+                        Text(
+                            "جستجوی درآمد و هزینه",
+                            color = Blue,
+                            fontSize = 23.sp
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        Card(
                             colors = CardDefaults.cardColors(
                                 containerColor = Color.White
                             )
                         ) {
                             Column(Modifier.padding(12.dp)) {
-                                Text("تاریخ: ${it.date}")
-                                Text(
-                                    "نرخ دلار: ${it.dollarRate}",
-                                    color = Blue
+
+                                Text("نوع تراکنش")
+
+                                Row(
+                                    horizontalArrangement =
+                                        Arrangement.spacedBy(5.dp)
+                                ) {
+                                    listOf("همه", "درآمد", "هزینه").forEach {
+                                        FilterChip(
+                                            selected = searchType == it,
+                                            onClick = { searchType = it },
+                                            label = { Text(it) }
+                                        )
+                                    }
+                                }
+
+                                Spacer(Modifier.height(8.dp))
+
+                                OutlinedTextField(
+                                    value = searchAmount,
+                                    onValueChange = {
+                                        searchAmount = normalizeNumber(it)
+                                            .filter {
+                                                c -> c.isDigit() || c == '.'
+                                            }
+                                    },
+                                    label = {
+                                        Text("جستجو بر اساس مبلغ")
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
                                 )
-                                Text("نوع تراکنش: ${it.type}")
-                                Text("مبلغ تراکنش: ${it.amount}")
+
+                                Spacer(Modifier.height(8.dp))
+
+                                OutlinedTextField(
+                                    value = startDate,
+                                    onValueChange = {
+                                        startDate = normalizeNumber(it)
+                                            .filter {
+                                                c -> c.isDigit() || c == '/'
+                                            }
+                                    },
+                                    label = { Text("از تاریخ شمسی") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
+                                )
+
+                                Spacer(Modifier.height(8.dp))
+
+                                OutlinedTextField(
+                                    value = endDate,
+                                    onValueChange = {
+                                        endDate = normalizeNumber(it)
+                                            .filter {
+                                                c -> c.isDigit() || c == '/'
+                                            }
+                                    },
+                                    label = { Text("تا تاریخ شمسی") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
+                                )
+
+                                Spacer(Modifier.height(8.dp))
+
+                                TextButton(
+                                    onClick = {
+                                        searchType = "همه"
+                                        searchAmount = ""
+                                        startDate = ""
+                                        endDate = ""
+                                    }
+                                ) {
+                                    Text("پاک کردن فیلترها")
+                                }
+                            }
+                        }
+
+                        Spacer(Modifier.height(12.dp))
+
+                        Text(
+                            "نتایج: ${filteredTransactions.size} تراکنش",
+                            color = Blue
+                        )
+
+                        filteredTransactions.forEach { item ->
+                            TransactionCard(item)
+                        }
+                    }
+
+                    "نرخ دلار" -> {
+                        Text(
+                            "نرخ دلار ثبت‌شده",
+                            color = Blue,
+                            fontSize = 24.sp
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        val rates = transactions.filter {
+                            it.dollarRate.isNotBlank()
+                        }
+
+                        if (rates.isEmpty()) {
+                            Text("هنوز نرخی ثبت نشده است")
+                        }
+
+                        rates.forEach {
+                            Card(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 5.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color.White
+                                )
+                            ) {
+                                Column(Modifier.padding(12.dp)) {
+                                    Text("تاریخ: ${it.date}")
+                                    Text(
+                                        "نرخ دلار: ${it.dollarRate}",
+                                        color = Blue
+                                    )
+                                    Text("نوع تراکنش: ${it.type}")
+                                    Text("مبلغ تراکنش: ${it.amount}")
+                                }
                             }
                         }
                     }
+                }
+            }
+        }
+
+        // پس‌زمینه تیره و پنل آبی منو
+        if (menuOpen) {
+
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.35f))
+                    .clickable {
+                        menuOpen = false
+                    }
+            )
+
+            Column(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .width(260.dp)
+                    .fillMaxHeight()
+                    .background(Blue)
+                    .padding(16.dp)
+            ) {
+                Text(
+                    "HesabBan",
+                    color = Color.White,
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                listOf(
+                    "خانه",
+                    "گزارش کلی",
+                    "تراکنش‌های ثبت‌شده",
+                    "جستجو",
+                    "نرخ دلار"
+                ).forEach { menuItem ->
+
+                    TextButton(
+                        onClick = {
+                            page = menuItem
+                            menuOpen = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(
+                            menuItem,
+                            color = Color.White,
+                            fontSize = 17.sp
+                        )
+                    }
+
+                    Divider(
+                        color = Color.White.copy(alpha = 0.25f)
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                TextButton(
+                    onClick = { menuOpen = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        "بستن منو",
+                        color = Color.White,
+                        fontSize = 16.sp
+                    )
                 }
             }
         }
     }
 }
 
+// نمایش هر تراکنش فقط در یک سطر افقی
 @Composable
 private fun TransactionCard(item: Transaction) {
-    val color = if (item.type == "درآمد") IncomeGreen else ExpenseRed
+    val color =
+        if (item.type == "درآمد") IncomeGreen else ExpenseRed
 
     Card(
         Modifier
@@ -680,45 +824,53 @@ private fun TransactionCard(item: Transaction) {
             containerColor = Color.White
         )
     ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Box(
                     Modifier
-                        .size(11.dp)
+                        .size(10.dp)
                         .background(color, CircleShape)
                 )
-
-                Spacer(Modifier.width(8.dp))
 
                 Text(
                     item.type,
                     color = color,
-                    fontSize = 17.sp
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
 
-            Spacer(Modifier.height(5.dp))
-
-            Text("مبلغ: ${item.amount}")
-            Text("تاریخ: ${item.date}")
-            Text("حساب: ${item.account}")
+            Text("مبلغ: ${item.amount}", fontSize = 14.sp)
+            Text("تاریخ: ${item.date}", fontSize = 14.sp)
+            Text("حساب: ${item.account}", fontSize = 14.sp)
 
             if (item.place.isNotBlank()) {
-                Text("محل: ${item.place}")
+                Text("محل: ${item.place}", fontSize = 14.sp)
             }
 
             if (item.reason.isNotBlank()) {
-                Text("علت: ${item.reason}")
+                Text("علت: ${item.reason}", fontSize = 14.sp)
             }
 
             if (item.description.isNotBlank()) {
-                Text("توضیحات: ${item.description}")
+                Text("توضیحات: ${item.description}", fontSize = 14.sp)
             }
 
             if (item.dollarRate.isNotBlank()) {
                 Text(
                     "نرخ دلار: ${item.dollarRate}",
-                    color = Blue
+                    color = Blue,
+                    fontSize = 14.sp
                 )
             }
         }
@@ -739,7 +891,12 @@ private fun IncomeExpenseChart(
         )
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text("نمودار درآمد و هزینه", color = Blue, fontSize = 19.sp)
+
+            Text(
+                "نمودار درآمد و هزینه",
+                color = Blue,
+                fontSize = 19.sp
+            )
 
             Spacer(Modifier.height(16.dp))
 
@@ -749,10 +906,14 @@ private fun IncomeExpenseChart(
                     .height(180.dp)
             ) {
                 val barWidth = size.width * 0.22f
+
                 val incomeHeight =
-                    (income / maxValue).toFloat() * size.height * 0.85f
+                    (income / maxValue).toFloat() *
+                        size.height * 0.85f
+
                 val expenseHeight =
-                    (expense / maxValue).toFloat() * size.height * 0.85f
+                    (expense / maxValue).toFloat() *
+                        size.height * 0.85f
 
                 drawRoundRect(
                     color = IncomeGreen,
@@ -761,7 +922,8 @@ private fun IncomeExpenseChart(
                         size.height - incomeHeight
                     ),
                     size = Size(barWidth, incomeHeight),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f)
+                    cornerRadius =
+                        androidx.compose.ui.geometry.CornerRadius(14f)
                 )
 
                 drawRoundRect(
@@ -771,7 +933,8 @@ private fun IncomeExpenseChart(
                         size.height - expenseHeight
                     ),
                     size = Size(barWidth, expenseHeight),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f)
+                    cornerRadius =
+                        androidx.compose.ui.geometry.CornerRadius(14f)
                 )
             }
 
@@ -784,8 +947,16 @@ private fun IncomeExpenseChart(
             }
 
             Spacer(Modifier.height(12.dp))
-            Text("مجموع درآمد: $income", color = IncomeGreen)
-            Text("مجموع هزینه: $expense", color = ExpenseRed)
+
+            Text(
+                "مجموع درآمد: $income",
+                color = IncomeGreen
+            )
+
+            Text(
+                "مجموع هزینه: $expense",
+                color = ExpenseRed
+            )
         }
     }
 }
