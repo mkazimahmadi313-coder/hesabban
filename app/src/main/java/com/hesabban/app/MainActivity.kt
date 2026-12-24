@@ -721,7 +721,7 @@ private fun TransactionCard(item: Transaction) {
     }
 }
 
-Composable
+@Composable
 private fun IncomeExpenseChart(
     income: Double,
     expense: Double
