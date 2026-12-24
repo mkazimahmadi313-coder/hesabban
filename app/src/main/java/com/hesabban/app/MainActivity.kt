@@ -258,36 +258,38 @@ fun HesabBanScreen() {
         }
 
         if (menuOpen) {
-            Card(
-                Modifier
-                    Modifier
-    .width(240.dp)
-    .align(Alignment.End)
-    .padding(end = 12.dp)
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White
-                )
-            ) {
-                Column(Modifier.padding(8.dp)) {
-                    listOf(
-                        "خانه",
-                        "گزارش کلی",
-                        "تراکنش‌های ثبت‌شده",
-                        "جستجو",
-                        "نرخ دلار"
-                    ).forEach { menuItem ->
-                        TextButton(
-                            onClick = {
-                                page = menuItem
-                                menuOpen = false
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(menuItem, color = Blue, fontSize = 17.sp)
-                        }
-                    }
+    Card(
+        modifier = Modifier
+            .width(240.dp)
+            .padding(end = 12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
+    ) {
+        Column(Modifier.padding(8.dp)) {
+            listOf(
+                "خانه",
+                "گزارش کلی",
+                "تراکنش‌های ثبت‌شده",
+                "جستجو",
+                "نرخ دلار"
+            ).forEach { menuItem ->
+                TextButton(
+                    onClick = {
+                        page = menuItem
+                        menuOpen = false
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        menuItem,
+                        color = Blue,
+                        fontSize = 17.sp
+                    )
                 }
             }
+        }
+    }
         }
 
         Column(
