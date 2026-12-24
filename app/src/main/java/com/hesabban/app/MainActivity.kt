@@ -1,4 +1,4 @@
-
+import androidx.compose.ui.unit.LayoutDirection
 package com.hesabban.app
 
 import android.os.Bundle
@@ -260,8 +260,10 @@ fun HesabBanScreen() {
         if (menuOpen) {
             Card(
                 Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
+                    Modifier
+    .width(240.dp)
+    .align(Alignment.End)
+    .padding(end = 12.dp)
                 colors = CardDefaults.cardColors(
                     containerColor = Color.White
                 )
