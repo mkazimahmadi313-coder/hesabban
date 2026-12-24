@@ -2,7 +2,9 @@ package com.hesabban.app
 
 import android.os.Bundle
 import android.content.Context
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -265,6 +267,35 @@ fun HesabBanScreen() {
 
     var page by remember { mutableStateOf("خانه") }
     var menuOpen by remember { mutableStateOf(false) }
+    var lastBackPress by remember { mutableLongStateOf(0L) }
+
+    BackHandler {
+        when {
+            menuOpen -> {
+                menuOpen = false
+            }
+
+            page != "خانه" -> {
+                page = "خانه"
+                lastBackPress = 0L
+            }
+
+            else -> {
+                val currentTime = System.currentTimeMillis()
+
+                if (currentTime - lastBackPress < 2000L) {
+                    (context as? ComponentActivity)?.finish()
+                } else {
+                    lastBackPress = currentTime
+                    Toast.makeText(
+                        context,
+                        "برای خروج، دوباره دکمه برگشت را بزنید",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
 
     var type by remember { mutableStateOf("هزینه") }
     var amount by remember { mutableStateOf("") }
@@ -484,7 +515,7 @@ fun HesabBanScreen() {
                                     OutlinedTextField(
                                         value = place,
                                         onValueChange = { place = it },
-                                        label = { Text("محل خرج") },
+                                        label = { Text("محل هزینه") },
                                         modifier = Modifier.fillMaxWidth(),
                                         singleLine = true,
                                         maxLines = 1
@@ -495,7 +526,7 @@ fun HesabBanScreen() {
                                     OutlinedTextField(
                                         value = reason,
                                         onValueChange = { reason = it },
-                                        label = { Text("علت خرج") },
+                                        label = { Text("علت هزینه") },
                                         modifier = Modifier.fillMaxWidth(),
                                         singleLine = true,
                                         maxLines = 1
@@ -1096,8 +1127,8 @@ private fun TransactionsTable(
         "تاریخ",
         "حساب",
         "منبع درآمد",
-        "محل خرج",
-        "علت خرج",
+        "محل هزینه",
+        "علت هزینه",
         "توضیحات",
         "نرخ دلار"
     )
