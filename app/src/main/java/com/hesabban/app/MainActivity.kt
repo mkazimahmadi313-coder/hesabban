@@ -1,4 +1,3 @@
-
 package com.hesabban.app
 
 import android.os.Bundle
@@ -42,7 +41,7 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
 
-// رنگ‌بندی آبی قبلی
+// رنگ‌بندی قبلی بدون تغییر
 private val Blue = Color(0xFF1769AA)
 private val LightBlue = Color(0xFFE8F2FC)
 private val IncomeGreen = Color(0xFF159957)
@@ -328,16 +327,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// انتخاب درآمد و هزینه با عرض یکسان
 @Composable
 private fun TypeChoiceChip(
     title: String,
     selected: Boolean,
     color: Color,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
+        modifier = modifier
+            .clip(RoundedCornerShape(13.dp))
             .background(
                 if (selected) color.copy(alpha = 0.10f)
                 else SurfaceTop
@@ -345,22 +346,24 @@ private fun TypeChoiceChip(
             .border(
                 1.5.dp,
                 if (selected) color else BorderColor,
-                RoundedCornerShape(14.dp)
+                RoundedCornerShape(13.dp)
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 17.dp, vertical = 11.dp),
+            .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp)
+        horizontalArrangement = Arrangement.Center
     ) {
         Box(
             Modifier
-                .size(15.dp)
+                .size(12.dp)
                 .background(color, CircleShape)
         )
 
+        Spacer(Modifier.width(7.dp))
+
         Text(
             title,
-            fontSize = 15.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             color = color
         )
@@ -375,21 +378,21 @@ private fun SectionTitle(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp)
+            .padding(vertical = 2.dp)
     ) {
         Text(
             title,
             color = Blue,
-            fontSize = 21.sp,
+            fontSize = 19.sp,
             fontWeight = FontWeight.ExtraBold
         )
 
         if (subtitle.isNotBlank()) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 subtitle,
                 color = TextMuted,
-                fontSize = 12.sp
+                fontSize = 11.sp
             )
         }
     }
@@ -446,14 +449,15 @@ private fun CardHeading(
         Text(
             title,
             color = Blue,
-            fontSize = 17.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.ExtraBold
         )
         if (subtitle.isNotBlank()) {
+            Spacer(Modifier.height(2.dp))
             Text(
                 subtitle,
                 color = TextMuted,
-                fontSize = 11.sp
+                fontSize = 10.sp
             )
         }
     }
@@ -596,28 +600,34 @@ fun HesabBanScreen() {
     ) {
         Column(Modifier.fillMaxSize()) {
 
-            // سربرگ
+            // سربرگ مرتب‌شده
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(62.dp)
+                    .height(68.dp)
                     .background(Color.White)
                     .border(
                         width = 1.dp,
                         color = BorderColor
                     )
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    "HesabBan",
+                    "حساب‌بان",
                     color = Blue,
-                    fontSize = 23.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
 
-                TextButton(onClick = { menuOpen = true }) {
+                TextButton(
+                    onClick = { menuOpen = true },
+                    contentPadding = PaddingValues(
+                        horizontal = 10.dp,
+                        vertical = 4.dp
+                    )
+                ) {
                     Text("☰", fontSize = 27.sp, color = Blue)
                 }
             }
@@ -626,7 +636,7 @@ fun HesabBanScreen() {
                 Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 13.dp, vertical = 13.dp)
+                    .padding(horizontal = 13.dp, vertical = 10.dp)
             ) {
                 when (page) {
 
@@ -636,20 +646,19 @@ fun HesabBanScreen() {
                             "تراکنش‌های روزانه خود را ثبت و مدیریت کن"
                         )
 
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(9.dp))
 
-                        // کارت اصلی ثبت تراکنش
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = SurfaceCard
                             ),
-                            elevation = CardDefaults.cardElevation(3.dp)
+                            elevation = CardDefaults.cardElevation(2.dp)
                         ) {
                             Column(
-                                Modifier.padding(15.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
                                 CardHeading(
                                     "ثبت تراکنش جدید",
@@ -661,23 +670,25 @@ fun HesabBanScreen() {
                                     Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(9.dp)
                                 ) {
-                                    Box(Modifier.weight(1f)) {
-                                        TypeChoiceChip(
-                                            "درآمد",
-                                            type == "درآمد",
-                                            IncomeGreen
-                                        ) { type = "درآمد" }
+                                    TypeChoiceChip(
+                                        title = "درآمد",
+                                        selected = type == "درآمد",
+                                        color = IncomeGreen,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        type = "درآمد"
                                     }
-                                    Box(Modifier.weight(1f)) {
-                                        TypeChoiceChip(
-                                            "هزینه",
-                                            type == "هزینه",
-                                            ExpenseRed
-                                        ) { type = "هزینه" }
+
+                                    TypeChoiceChip(
+                                        title = "هزینه",
+                                        selected = type == "هزینه",
+                                        color = ExpenseRed,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        type = "هزینه"
                                     }
                                 }
 
-                                // مبلغ و تاریخ
                                 OutlinedTextField(
                                     value = amount,
                                     onValueChange = {
@@ -685,8 +696,10 @@ fun HesabBanScreen() {
                                             .filter { c -> c.isDigit() || c == '.' }
                                     },
                                     label = { Text("مبلغ") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(13.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 54.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Number
                                     ),
@@ -703,8 +716,10 @@ fun HesabBanScreen() {
                                     label = {
                                         Text("تاریخ شمسی (مثلاً ۱۴۰۵/۱۰/۰۲)")
                                     },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(13.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 54.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Text
                                     ),
@@ -712,13 +727,14 @@ fun HesabBanScreen() {
                                     colors = fieldColors()
                                 )
 
-                                // حساب
-                                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
                                     Text(
                                         "حساب مربوطه",
                                         color = Blue,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
+                                        fontSize = 12.sp
                                     )
 
                                     Row(
@@ -728,7 +744,9 @@ fun HesabBanScreen() {
                                             FilterChip(
                                                 selected = account == it,
                                                 onClick = { account = it },
-                                                label = { Text(it) },
+                                                label = {
+                                                    Text(it, fontSize = 12.sp)
+                                                },
                                                 colors = chipColors()
                                             )
                                         }
@@ -740,8 +758,10 @@ fun HesabBanScreen() {
                                         value = incomeSource,
                                         onValueChange = { incomeSource = it },
                                         label = { Text("منبع درآمد") },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(13.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 54.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         singleLine = true,
                                         colors = fieldColors()
                                     )
@@ -752,8 +772,10 @@ fun HesabBanScreen() {
                                         value = place,
                                         onValueChange = { place = it },
                                         label = { Text("محل هزینه") },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(13.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 54.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         singleLine = true,
                                         colors = fieldColors()
                                     )
@@ -762,8 +784,10 @@ fun HesabBanScreen() {
                                         value = reason,
                                         onValueChange = { reason = it },
                                         label = { Text("علت هزینه") },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(13.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 54.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         singleLine = true,
                                         colors = fieldColors()
                                     )
@@ -774,7 +798,7 @@ fun HesabBanScreen() {
                                     onValueChange = { description = it },
                                     label = { Text("توضیحات (اختیاری)") },
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(13.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     minLines = 2,
                                     maxLines = 2,
                                     colors = fieldColors()
@@ -787,8 +811,10 @@ fun HesabBanScreen() {
                                             .filter { c -> c.isDigit() || c == '.' }
                                     },
                                     label = { Text("نرخ دلار (اختیاری)") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(13.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 54.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Number
                                     ),
@@ -835,8 +861,8 @@ fun HesabBanScreen() {
                                     },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(50.dp),
-                                    shape = RoundedCornerShape(13.dp),
+                                        .height(46.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = Blue,
                                         contentColor = Color.White
@@ -844,7 +870,7 @@ fun HesabBanScreen() {
                                 ) {
                                     Text(
                                         "ثبت تراکنش",
-                                        fontSize = 16.sp,
+                                        fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -858,7 +884,7 @@ fun HesabBanScreen() {
                                             ExpenseRed
                                         },
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
+                                        fontSize = 12.sp
                                     )
                                 }
                             }
@@ -871,7 +897,7 @@ fun HesabBanScreen() {
                             "گزارش ماهانه و سالانه درآمد و هزینه"
                         )
 
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(9.dp))
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -880,14 +906,14 @@ fun HesabBanScreen() {
                                 containerColor = SurfaceCard
                             )
                         ) {
-                            Column(Modifier.padding(12.dp)) {
+                            Column(Modifier.padding(11.dp)) {
                                 Text(
                                     "انتخاب ماه",
                                     color = Blue,
                                     fontWeight = FontWeight.Bold
                                 )
 
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(6.dp))
 
                                 Row(
                                     Modifier.horizontalScroll(rememberScrollState()),
@@ -910,9 +936,8 @@ fun HesabBanScreen() {
                             }
                         }
 
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(10.dp))
 
-                        // گزارش ماهانه
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = CardShape,
@@ -921,13 +946,13 @@ fun HesabBanScreen() {
                             ),
                             elevation = CardDefaults.cardElevation(2.dp)
                         ) {
-                            Column(Modifier.padding(13.dp)) {
+                            Column(Modifier.padding(12.dp)) {
                                 CardHeading(
                                     "گزارش ماهانه",
                                     "${jalaliMonths[selectedReportMonth - 1]} $currentYear"
                                 )
 
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(8.dp))
 
                                 Row(
                                     Modifier.fillMaxWidth(),
@@ -948,7 +973,7 @@ fun HesabBanScreen() {
                                     )
                                 }
 
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(8.dp))
 
                                 IncomeExpenseChart(
                                     income = monthlyIncome,
@@ -956,7 +981,7 @@ fun HesabBanScreen() {
                                 )
 
                                 if (selectedMonthTransactions.isEmpty()) {
-                                    Spacer(Modifier.height(8.dp))
+                                    Spacer(Modifier.height(7.dp))
                                     Text(
                                         "برای این ماه تراکنشی ثبت نشده است.",
                                         color = TextMuted,
@@ -966,9 +991,8 @@ fun HesabBanScreen() {
                             }
                         }
 
-                        Spacer(Modifier.height(13.dp))
+                        Spacer(Modifier.height(11.dp))
 
-                        // گزارش سالانه
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = CardShape,
@@ -977,19 +1001,19 @@ fun HesabBanScreen() {
                             ),
                             elevation = CardDefaults.cardElevation(2.dp)
                         ) {
-                            Column(Modifier.padding(13.dp)) {
+                            Column(Modifier.padding(12.dp)) {
                                 CardHeading(
                                     "گزارش سالانه",
                                     "مقایسه عملکرد ۱۲ ماه سال $currentYear"
                                 )
 
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(8.dp))
 
                                 AnnualIncomeExpenseChart(
                                     summaries = annualSummaries
                                 )
 
-                                Spacer(Modifier.height(12.dp))
+                                Spacer(Modifier.height(10.dp))
 
                                 Row(
                                     Modifier.fillMaxWidth(),
@@ -1010,7 +1034,7 @@ fun HesabBanScreen() {
                                     )
                                 }
 
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(8.dp))
 
                                 Text(
                                     "تعداد کل تراکنش‌های سال: ${yearTransactions.size}",
@@ -1028,7 +1052,7 @@ fun HesabBanScreen() {
                             "برای ویرایش هر ردیف، انگشت خود را روی آن نگه دارید."
                         )
 
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
 
                         if (transactions.isEmpty()) {
                             Text(
@@ -1056,7 +1080,7 @@ fun HesabBanScreen() {
                     "جستجو" -> {
                         SectionTitle("جستجوی تراکنش‌ها")
 
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -1065,7 +1089,10 @@ fun HesabBanScreen() {
                                 containerColor = SurfaceCard
                             )
                         ) {
-                            Column(Modifier.padding(12.dp)) {
+                            Column(
+                                Modifier.padding(11.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
                                 Text(
                                     "نوع تراکنش",
                                     color = Blue,
@@ -1085,8 +1112,6 @@ fun HesabBanScreen() {
                                     }
                                 }
 
-                                Spacer(Modifier.height(6.dp))
-
                                 OutlinedTextField(
                                     value = searchAmount,
                                     onValueChange = {
@@ -1102,8 +1127,6 @@ fun HesabBanScreen() {
                                     colors = fieldColors()
                                 )
 
-                                Spacer(Modifier.height(6.dp))
-
                                 OutlinedTextField(
                                     value = startDate,
                                     onValueChange = {
@@ -1118,8 +1141,6 @@ fun HesabBanScreen() {
                                     singleLine = true,
                                     colors = fieldColors()
                                 )
-
-                                Spacer(Modifier.height(6.dp))
 
                                 OutlinedTextField(
                                     value = endDate,
@@ -1149,7 +1170,7 @@ fun HesabBanScreen() {
                             }
                         }
 
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(9.dp))
 
                         Text(
                             "نتایج: ${filteredTransactions.size} تراکنش",
@@ -1157,7 +1178,7 @@ fun HesabBanScreen() {
                             fontWeight = FontWeight.Bold
                         )
 
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(5.dp))
 
                         if (filteredTransactions.isEmpty()) {
                             Text(
@@ -1185,7 +1206,7 @@ fun HesabBanScreen() {
                     "نرخ دلار" -> {
                         SectionTitle("نرخ دلار ثبت‌شده")
 
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
 
                         val rates = transactions.filter {
                             it.dollarRate.isNotBlank()
@@ -1202,13 +1223,13 @@ fun HesabBanScreen() {
                             Card(
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 5.dp),
+                                    .padding(vertical = 4.dp),
                                 shape = CardShape,
                                 colors = CardDefaults.cardColors(
                                     containerColor = SurfaceCard
                                 )
                             ) {
-                                Column(Modifier.padding(12.dp)) {
+                                Column(Modifier.padding(11.dp)) {
                                     Text(
                                         "تاریخ: ${it.date}",
                                         color = TextPrimary
@@ -1237,7 +1258,7 @@ fun HesabBanScreen() {
                             "تراکنش‌هایی را که می‌خواهی حذف شوند انتخاب کن."
                         )
 
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
 
                         Row(
                             Modifier.fillMaxWidth(),
@@ -1278,8 +1299,8 @@ fun HesabBanScreen() {
                                 Card(
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    shape = RoundedCornerShape(13.dp),
+                                        .padding(vertical = 3.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     colors = CardDefaults.cardColors(
                                         containerColor = SurfaceCard
                                     )
@@ -1294,7 +1315,7 @@ fun HesabBanScreen() {
                                                     selectedIndices.add(index)
                                                 }
                                             }
-                                            .padding(10.dp),
+                                            .padding(9.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Checkbox(
@@ -1335,7 +1356,7 @@ fun HesabBanScreen() {
                                 }
                             }
 
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(Modifier.height(10.dp))
 
                             Button(
                                 onClick = {
@@ -1344,12 +1365,12 @@ fun HesabBanScreen() {
                                 enabled = selectedIndices.isNotEmpty(),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp),
+                                    .height(46.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = ExpenseRed,
                                     contentColor = Color.White
                                 ),
-                                shape = RoundedCornerShape(13.dp)
+                                shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text(
                                     "حذف موارد انتخاب‌شده (${selectedIndices.size})"
@@ -1379,12 +1400,12 @@ fun HesabBanScreen() {
                     .border(1.dp, BorderColor)
                     .padding(16.dp)
             ) {
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(28.dp))
 
                 Text(
-                    "HesabBan",
+                    "حساب‌بان",
                     color = Blue,
-                    fontSize = 25.sp,
+                    fontSize = 23.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
 
@@ -1394,7 +1415,7 @@ fun HesabBanScreen() {
                     fontSize = 12.sp
                 )
 
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(20.dp))
 
                 listOf(
                     "خانه",
@@ -1428,7 +1449,7 @@ fun HesabBanScreen() {
                         Text(
                             menuItem,
                             color = if (selected) Blue else TextPrimary,
-                            fontSize = 16.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -1445,7 +1466,7 @@ fun HesabBanScreen() {
                     Text(
                         "بستن منو",
                         color = TextMuted,
-                        fontSize = 16.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1707,15 +1728,14 @@ private fun EditTransactionDialog(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(max = 470.dp)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Text(
                     "نوع تراکنش: $fixedType",
                     color = if (fixedType == "درآمد") IncomeGreen else ExpenseRed,
                     fontWeight = FontWeight.Bold
                 )
-
-                Spacer(Modifier.height(8.dp))
 
                 OutlinedTextField(
                     value = amount,
@@ -1746,8 +1766,6 @@ private fun EditTransactionDialog(
                     singleLine = true,
                     colors = fieldColors()
                 )
-
-                Spacer(Modifier.height(5.dp))
 
                 Text("حساب مربوطه", color = Blue)
 
@@ -1819,7 +1837,6 @@ private fun EditTransactionDialog(
                 )
 
                 if (error.isNotBlank()) {
-                    Spacer(Modifier.height(5.dp))
                     Text(error, color = ExpenseRed, fontSize = 12.sp)
                 }
             }
@@ -1895,7 +1912,7 @@ private fun TableCell(
     }
 }
 
-// نمودار ماهانه با مقیاس مشترک و ستون‌های هم‌ارتفاع متناسب
+// نمودار ماهانه
 @Composable
 private fun IncomeExpenseChart(
     income: Double,
@@ -1977,7 +1994,6 @@ private fun ChartBar(
                 0f
             }
 
-            // خط پایه نمودار
             drawLine(
                 color = BorderColor,
                 start = Offset(0f, size.height - 1f),
@@ -2038,7 +2054,6 @@ private fun AnnualIncomeExpenseChart(
 
         Spacer(Modifier.height(10.dp))
 
-        // راهنمای رنگ‌ها
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -2051,7 +2066,6 @@ private fun AnnualIncomeExpenseChart(
 
         Spacer(Modifier.height(12.dp))
 
-        // هر ۱۲ ماه در صفحه دیده می‌شوند
         summaries.chunked(4).forEach { rowMonths ->
             Row(
                 Modifier.fillMaxWidth(),
@@ -2116,7 +2130,6 @@ private fun MonthBarItem(
 
         Spacer(Modifier.height(5.dp))
 
-        // اعداد هر ماه
         Text(
             formatCompactAmount(summary.income),
             color = IncomeGreen,
@@ -2148,7 +2161,6 @@ private fun MonthBarItem(
             val expenseHeight =
                 (summary.expense / maxValue).toFloat() * usableHeight
 
-            // خط پایه
             drawLine(
                 color = BorderColor,
                 start = Offset(0f, size.height - 1f),
