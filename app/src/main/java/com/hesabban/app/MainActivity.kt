@@ -1669,12 +1669,48 @@ CompositionLocalProvider(
                     }
                 }
             }
+// ====================================
+// دکمه شناور ثبت تراکنش
+// ====================================
 
-            // ====================================
-            // دکمه ثابت ثبت تراکنش
-            // ====================================
+if (page == "خانه") {
 
-            if (page == "خانه") {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = 16.dp,
+                vertical = 10.dp
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Button(
+            onClick = registerTransaction,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .shadow(
+                    elevation = 12.dp,
+                    shape = RoundedCornerShape(18.dp)
+                ),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Blue,
+                contentColor = Color.White
+            ),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 6.dp,
+                pressedElevation = 2.dp
+            )
+        ) {
+            Text(
+                "ثبت تراکنش   ✓",
+                fontSize = 19.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+    }
+}
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = PageBg,
