@@ -913,11 +913,15 @@ fun HesabBanScreen() {
 
                     "خانه" -> {
 
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-
+Column(
+    Modifier
+        .weight(1f)
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 13.dp, vertical = 8.dp)
+        .padding(
+            bottom = if (page == "خانه") 85.dp else 8.dp
+        )
+) {
                             Text(
                                 "تراکنش‌های روزانه خود را ثبت و مدیریت کنید",
                                 modifier = Modifier
@@ -984,6 +988,7 @@ fun HesabBanScreen() {
                             )
 
                             // حساب مربوطه
+
 CompositionLocalProvider(
     LocalLayoutDirection provides LayoutDirection.Rtl
 ) {
@@ -995,28 +1000,38 @@ CompositionLocalProvider(
         ),
         elevation = CardDefaults.cardElevation(3.dp)
     ) {
-        Column(Modifier.padding(12.dp)) {
-
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.End
+        ) {
             Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     "حساب مربوطه",
+                    modifier = Modifier.weight(1f),
                     color = Color(0xFF124477),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.End
+                    textAlign = TextAlign.Start,
+                    style = TextStyle(
+                        textDirection = TextDirection.Rtl
+                    )
                 )
+
                 Spacer(Modifier.width(9.dp))
+
                 Text("▤", fontSize = 23.sp)
             }
 
             Spacer(Modifier.height(10.dp))
 
             Row(
-                Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 listOf(
@@ -1055,8 +1070,12 @@ CompositionLocalProvider(
                                 fontSize = 15.sp,
                                 color = TextPrimary,
                                 fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.End
+                                textAlign = TextAlign.Start,
+                                style = TextStyle(
+                                    textDirection = TextDirection.Rtl
+                                )
                             )
+
                             Text(
                                 option.second,
                                 fontSize = 20.sp,
@@ -1069,7 +1088,6 @@ CompositionLocalProvider(
         }
     }
 }
-
                             if (type == "درآمد") {
                                 FormCard(
                                     title = "منبع درآمد",
@@ -1669,50 +1687,41 @@ CompositionLocalProvider(
                     }
                 }
             }
-// ====================================
+            // =================================
 // دکمه شناور ثبت تراکنش
 // ====================================
 
 if (page == "خانه") {
 
-    Box(
+    Button(
+        onClick = registerTransaction,
         modifier = Modifier
+            .align(Alignment.BottomCenter)
             .fillMaxWidth()
             .padding(
                 horizontal = 16.dp,
-                vertical = 10.dp
-            ),
-        contentAlignment = Alignment.Center
+                vertical = 12.dp
+            )
+            .height(56.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Blue,
+            contentColor = Color.White
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 10.dp,
+            pressedElevation = 3.dp
+        )
     ) {
-        Button(
-            onClick = registerTransaction,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .shadow(
-                    elevation = 12.dp,
-                    shape = RoundedCornerShape(18.dp)
-                ),
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Blue,
-                contentColor = Color.White
-            ),
-            elevation = ButtonDefaults.buttonElevation(
-                defaultElevation = 6.dp,
-                pressedElevation = 2.dp
-            )
-        ) {
-            Text(
-                "ثبت تراکنش   ✓",
-                fontSize = 19.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-        }
+        Text(
+            text = "ثبت تراکنش   ✓",
+            fontSize = 19.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
     }
-}
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
+}                Surface
+         
+modifier = Modifier.fillMaxWidth(),
                     color = PageBg,
                     shadowElevation = 8.dp
                 ) {
