@@ -334,14 +334,17 @@ private fun SectionTitle(
     }
 }
 
+// اصلاح شده: Modifier به تابع داده می‌شود تا weight
+// فقط در Row و از محل فراخوانی اعمال شود.
 @Composable
 private fun SummaryCard(
     title: String,
     amount: String,
-    color: Color
+    color: Color,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = Modifier.weight(1f),
+        modifier = modifier,
         shape = CardShape,
         colors = CardDefaults.cardColors(
             containerColor = Color.White
@@ -447,7 +450,6 @@ fun HesabBanScreen() {
     val currentYear = jalaliYear(currentJalaliDate) ?: 0
     val currentMonth = jalaliMonth(currentJalaliDate) ?: 1
 
-    // ماه گزارش قابل انتخاب است؛ به‌صورت پیش‌فرض ماه جاری انتخاب می‌شود.
     var selectedReportMonth by remember {
         mutableIntStateOf(currentMonth)
     }
@@ -513,7 +515,6 @@ fun HesabBanScreen() {
     ) {
         Column(Modifier.fillMaxSize()) {
 
-            // نوار بالای برنامه
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -807,7 +808,6 @@ fun HesabBanScreen() {
 
                         Spacer(Modifier.height(12.dp))
 
-                        // انتخاب ماه برای گزارش ماهانه
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = CardShape,
@@ -854,7 +854,6 @@ fun HesabBanScreen() {
 
                         Spacer(Modifier.height(12.dp))
 
-                        // گزارش ماهانه
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = CardShape,
@@ -887,13 +886,15 @@ fun HesabBanScreen() {
                                     SummaryCard(
                                         "درآمد",
                                         formatWholeNumber(monthlyIncome),
-                                        IncomeGreen
+                                        IncomeGreen,
+                                        modifier = Modifier.weight(1f)
                                     )
 
                                     SummaryCard(
                                         "هزینه",
                                         formatWholeNumber(monthlyExpense),
-                                        ExpenseRed
+                                        ExpenseRed,
+                                        modifier = Modifier.weight(1f)
                                     )
                                 }
 
@@ -917,7 +918,6 @@ fun HesabBanScreen() {
 
                         Spacer(Modifier.height(14.dp))
 
-                        // گزارش سالانه در کارت جداگانه
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = CardShape,
@@ -956,13 +956,15 @@ fun HesabBanScreen() {
                                     SummaryCard(
                                         "درآمد سال",
                                         formatWholeNumber(annualIncome),
-                                        IncomeGreen
+                                        IncomeGreen,
+                                        modifier = Modifier.weight(1f)
                                     )
 
                                     SummaryCard(
                                         "هزینه سال",
                                         formatWholeNumber(annualExpense),
-                                        ExpenseRed
+                                        ExpenseRed,
+                                        modifier = Modifier.weight(1f)
                                     )
                                 }
 
@@ -1590,8 +1592,6 @@ private fun EditTransactionDialog(
     onSave: (Transaction) -> Unit,
     onDelete: () -> Unit
 ) {
-    // نوع تراکنش در ویرایش ثابت است و قابل تغییر نیست.
-    // بنابراین هنگام ویرایش هزینه، گزینه درآمد نمایش داده نمی‌شود.
     val fixedType = item.type
 
     var amount by remember(item) { mutableStateOf(item.amount) }
