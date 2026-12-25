@@ -560,24 +560,27 @@ private fun SectionTitle(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp)
+            .padding(vertical = 3.dp),
+        horizontalAlignment = Alignment.End
     ) {
         Text(
-            title,
+            text = title,
             color = Blue,
             fontSize = 21.sp,
             fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.End,
+            textAlign = TextAlign.Start,
+            style = TextStyle(textDirection = TextDirection.Rtl),
             modifier = Modifier.fillMaxWidth()
         )
 
         if (subtitle.isNotBlank()) {
             Spacer(Modifier.height(5.dp))
             Text(
-                subtitle,
+                text = subtitle,
                 color = TextMuted,
                 fontSize = 12.sp,
-                textAlign = TextAlign.End,
+                textAlign = TextAlign.Start,
+                style = TextStyle(textDirection = TextDirection.Rtl),
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -589,23 +592,28 @@ private fun CardHeading(
     title: String,
     subtitle: String = ""
 ) {
-    Column(Modifier.fillMaxWidth()) {
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.End
+    ) {
         Text(
-            title,
+            text = title,
             color = Blue,
             fontSize = 17.sp,
             fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.End,
+            textAlign = TextAlign.Start,
+            style = TextStyle(textDirection = TextDirection.Rtl),
             modifier = Modifier.fillMaxWidth()
         )
 
         if (subtitle.isNotBlank()) {
             Spacer(Modifier.height(3.dp))
             Text(
-                subtitle,
+                text = subtitle,
                 color = TextMuted,
                 fontSize = 11.sp,
-                textAlign = TextAlign.End,
+                textAlign = TextAlign.Start,
+                style = TextStyle(textDirection = TextDirection.Rtl),
                 modifier = Modifier.fillMaxWidth()
             )
         }
