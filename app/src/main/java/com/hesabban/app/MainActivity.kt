@@ -1710,7 +1710,7 @@ fun HesabBanScreen() {
         }
 
         // ====================================
-        // منوی کناری
+        // منوی کناری - راست چین
         // ====================================
 
         if (menuOpen) {
@@ -1722,89 +1722,111 @@ fun HesabBanScreen() {
                     .clickable { menuOpen = false }
             )
 
-            Column(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .width(260.dp)
-                    .fillMaxHeight()
-                    .background(Color.White)
-                    .border(1.dp, BorderColor)
-                    .padding(16.dp)
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Rtl
             ) {
+                Column(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .width(260.dp)
+                        .fillMaxHeight()
+                        .background(Color.White)
+                        .border(1.dp, BorderColor)
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.End
+                ) {
 
-                Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(28.dp))
 
-                Text(
-                    "حساب‌بان",
-                    color = Blue,
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
+                    Text(
+                        "حساب‌بان",
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Blue,
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Start,
+                        style = TextStyle(textDirection = TextDirection.Rtl)
+                    )
 
-                Text(
-                    "مدیریت مالی شخصی",
-                    color = TextMuted,
-                    fontSize = 12.sp
-                )
+                    Text(
+                        "مدیریت مالی شخصی",
+                        modifier = Modifier.fillMaxWidth(),
+                        color = TextMuted,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Start,
+                        style = TextStyle(textDirection = TextDirection.Rtl)
+                    )
 
-                Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(20.dp))
 
-                listOf(
-                    "خانه",
-                    "گزارش کلی",
-                    "تراکنش‌های ثبت‌شده",
-                    "جستجو",
-                    "نرخ دلار",
-                    "حذف تراکنش‌ها"
-                ).forEach { menuItem ->
+                    listOf(
+                        "خانه",
+                        "گزارش کلی",
+                        "تراکنش‌های ثبت‌شده",
+                        "جستجو",
+                        "نرخ دلار",
+                        "حذف تراکنش‌ها"
+                    ).forEach { menuItem ->
 
-                    val selected = page == menuItem
+                        val selected = page == menuItem
 
-                    TextButton(
-                        onClick = {
-                            page = menuItem
-                            menuOpen = false
-                            if (menuItem == "حذف تراکنش‌ها") {
-                                selectedIndices.clear()
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                if (selected) Blue.copy(alpha = 0.09f)
-                                else Color.Transparent,
-                                RoundedCornerShape(12.dp)
-                            ),
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = if (selected) Blue else TextPrimary
-                        )
-                    ) {
-                        Text(
-                            menuItem,
-                            color = if (selected) Blue else TextPrimary,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        TextButton(
+                            onClick = {
+                                page = menuItem
+                                menuOpen = false
+                                if (menuItem == "حذف تراکنش‌ها") {
+                                    selectedIndices.clear()
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    if (selected) Blue.copy(alpha = 0.09f)
+                                    else Color.Transparent,
+                                    RoundedCornerShape(12.dp)
+                                ),
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = if (selected) Blue else TextPrimary
+                            )
+                        ) {
+                            Text(
+                                text = menuItem,
+                                modifier = Modifier.fillMaxWidth(),
+                                color = if (selected) Blue else TextPrimary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Start,
+                                style = TextStyle(
+                                    textDirection = TextDirection.Rtl
+                                )
+                            )
+                        }
+
+                        HorizontalDivider(color = BorderColor)
                     }
 
-                    HorizontalDivider(color = BorderColor)
-                }
+                    Spacer(Modifier.weight(1f))
 
-                Spacer(Modifier.weight(1f))
-
-                TextButton(
-                    onClick = { menuOpen = false },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        "بستن منو",
-                        color = TextMuted,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    TextButton(
+                        onClick = { menuOpen = false },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "بستن منو",
+                            modifier = Modifier.fillMaxWidth(),
+                            color = TextMuted,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Start,
+                            style = TextStyle(
+                                textDirection = TextDirection.Rtl
+                            )
+                        )
+                    }
                 }
             }
         }
+
 
         // ====================================
         // تأیید حذف گروهی
