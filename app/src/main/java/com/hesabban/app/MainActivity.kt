@@ -1,3 +1,4 @@
+
 package com.hesabban.app
 
 import android.os.Bundle
@@ -41,20 +42,27 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
 
-// رنگ‌بندی قبلی بدون تغییر
-private val Blue = Color(0xFF1769AA)
-private val LightBlue = Color(0xFFE8F2FC)
+// ===============================
+// رنگ‌بندی جدید حساب‌بان
+// ===============================
+
+private val Blue = Color(0xFF0756AE)
+private val LightBlue = Color(0xFFEAF3FF)
 private val IncomeGreen = Color(0xFF159957)
-private val ExpenseRed = Color(0xFFE53935)
-private val PageBg = Color(0xFFF2F6FB)
+private val ExpenseRed = Color(0xFFD93636)
+private val PageBg = Color(0xFFF2F6FC)
 private val SurfaceCard = Color(0xFFFFFFFF)
-private val SurfaceTop = Color(0xFFF7FAFE)
-private val TextPrimary = Color(0xFF243247)
+private val SurfaceTop = Color(0xFFF5F8FD)
+private val TextPrimary = Color(0xFF193653)
 private val TextMuted = Color(0xFF718096)
-private val BorderColor = Color(0xFFD8E3F0)
-private val CardShape = RoundedCornerShape(18.dp)
+private val BorderColor = Color(0xFFD7E2EF)
+private val CardShape = RoundedCornerShape(19.dp)
 
 private const val SUCCESS_MESSAGE = "تراکنش با موفقیت ذخیره شد"
+
+// ===============================
+// مدل اطلاعات تراکنش
+// ===============================
 
 data class Transaction(
     val type: String,
@@ -79,6 +87,10 @@ private val jalaliMonths = listOf(
     "مرداد", "شهریور", "مهر", "آبان",
     "آذر", "دی", "بهمن", "اسفند"
 )
+
+// ===============================
+// ابزارهای اعداد و تاریخ
+// ===============================
 
 private fun normalizeNumber(value: String): String {
     val persian = "۰۱۲۳۴۵۶۷۸۹"
@@ -237,6 +249,10 @@ private fun dateKey(date: String): Int? {
     return p[0] * 10000 + p[1] * 100 + p[2]
 }
 
+// ===============================
+// ذخیره و بازیابی اطلاعات
+// ===============================
+
 private fun saveTransactions(
     context: Context,
     items: List<Transaction>
@@ -302,7 +318,12 @@ private fun loadTransactions(context: Context): List<Transaction> {
     return result
 }
 
+// ===============================
+// فعالیت اصلی
+// ===============================
+
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -327,7 +348,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// انتخاب درآمد و هزینه با عرض یکسان
+// ===============================
+// دکمه انتخاب درآمد و هزینه
+// ===============================
+
 @Composable
 private fun TypeChoiceChip(
     title: String,
@@ -338,20 +362,21 @@ private fun TypeChoiceChip(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(13.dp))
+            .height(58.dp)
+            .clip(RoundedCornerShape(17.dp))
             .background(
-                if (selected) color.copy(alpha = 0.10f)
-                else SurfaceTop
+                if (selected) color.copy(alpha = 0.13f)
+                else Color.White
             )
             .border(
-                1.5.dp,
-                if (selected) color else BorderColor,
-                RoundedCornerShape(13.dp)
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) color else BorderColor,
+                shape = RoundedCornerShape(17.dp)
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+            .padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
@@ -359,16 +384,20 @@ private fun TypeChoiceChip(
                 .background(color, CircleShape)
         )
 
-        Spacer(Modifier.width(7.dp))
+        Spacer(Modifier.width(9.dp))
 
         Text(
             title,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.ExtraBold,
             color = color
         )
     }
 }
+
+// ===============================
+// عنوان بخش‌ها
+// ===============================
 
 @Composable
 private fun SectionTitle(
@@ -378,21 +407,22 @@ private fun SectionTitle(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp)
+            .padding(vertical = 3.dp)
     ) {
         Text(
             title,
             color = Blue,
-            fontSize = 19.sp,
+            fontSize = 21.sp,
             fontWeight = FontWeight.ExtraBold
         )
 
         if (subtitle.isNotBlank()) {
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(5.dp))
+
             Text(
                 subtitle,
                 color = TextMuted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
         }
     }
@@ -407,7 +437,7 @@ private fun SummaryCard(
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = SurfaceCard
         ),
@@ -449,22 +479,91 @@ private fun CardHeading(
         Text(
             title,
             color = Blue,
-            fontSize = 16.sp,
+            fontSize = 17.sp,
             fontWeight = FontWeight.ExtraBold
         )
+
         if (subtitle.isNotBlank()) {
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
+
             Text(
                 subtitle,
                 color = TextMuted,
-                fontSize = 10.sp
+                fontSize = 11.sp
             )
         }
     }
 }
 
+// ===============================
+// فیلد مدرن فرم
+// ===============================
+
+@Composable
+private fun ModernFormField(
+    title: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String = "",
+    keyboardType: KeyboardType = KeyboardType.Text,
+    singleLine: Boolean = true,
+    minLines: Int = 1
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(17.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Column(
+            Modifier.padding(12.dp)
+        ) {
+            Text(
+                title,
+                color = Color(0xFF124477),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(
+                        min = if (singleLine) 57.dp else 100.dp
+                    ),
+                placeholder = {
+                    Text(
+                        placeholder,
+                        color = TextMuted,
+                        fontSize = 14.sp
+                    )
+                },
+                shape = RoundedCornerShape(15.dp),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = keyboardType
+                ),
+                singleLine = singleLine,
+                minLines = minLines,
+                maxLines = if (singleLine) 1 else 4,
+                colors = fieldColors()
+            )
+        }
+    }
+}
+
+// ===============================
+// صفحه اصلی حساب‌بان
+// ===============================
+
 @Composable
 fun HesabBanScreen() {
+
     val context = LocalContext.current
 
     val transactions = remember {
@@ -480,16 +579,20 @@ fun HesabBanScreen() {
     BackHandler {
         when {
             menuOpen -> menuOpen = false
+
             page != "خانه" -> {
                 page = "خانه"
                 lastBackPress = 0L
             }
+
             else -> {
                 val currentTime = System.currentTimeMillis()
+
                 if (currentTime - lastBackPress < 2000L) {
                     (context as? ComponentActivity)?.finish()
                 } else {
                     lastBackPress = currentTime
+
                     Toast.makeText(
                         context,
                         "برای خروج، دوباره دکمه برگشت را بزنید",
@@ -556,6 +659,7 @@ fun HesabBanScreen() {
         .sumOf { transactionAmount(it) }
 
     val annualSummaries = (1..12).map { month ->
+
         val monthTransactions = yearTransactions.filter {
             jalaliMonth(it.date) == month
         }
@@ -565,6 +669,7 @@ fun HesabBanScreen() {
             income = monthTransactions
                 .filter { it.type == "درآمد" }
                 .sumOf { transactionAmount(it) },
+
             expense = monthTransactions
                 .filter { it.type == "هزینه" }
                 .sumOf { transactionAmount(it) }
@@ -575,20 +680,29 @@ fun HesabBanScreen() {
     val annualExpense = annualSummaries.sumOf { it.expense }
 
     val filteredTransactions = transactions.filter { item ->
-        val typeOk = searchType == "همه" || item.type == searchType
 
-        val amountOk = searchAmount.isBlank() ||
-            normalizeNumber(item.amount).contains(
-                normalizeNumber(searchAmount)
-            )
+        val typeOk =
+            searchType == "همه" || item.type == searchType
+
+        val amountOk =
+            searchAmount.isBlank() ||
+                normalizeNumber(item.amount).contains(
+                    normalizeNumber(searchAmount)
+                )
 
         val transactionDate = dateKey(item.date)
-        val start = if (startDate.isBlank()) null else dateKey(startDate)
-        val end = if (endDate.isBlank()) null else dateKey(endDate)
+
+        val start =
+            if (startDate.isBlank()) null else dateKey(startDate)
+
+        val end =
+            if (endDate.isBlank()) null else dateKey(endDate)
 
         val dateOk =
-            (start == null || (transactionDate != null && transactionDate >= start)) &&
-                (end == null || (transactionDate != null && transactionDate <= end))
+            (start == null ||
+                (transactionDate != null && transactionDate >= start)) &&
+            (end == null ||
+                (transactionDate != null && transactionDate <= end))
 
         typeOk && amountOk && dateOk
     }
@@ -598,37 +712,37 @@ fun HesabBanScreen() {
             .fillMaxSize()
             .background(PageBg)
     ) {
+
         Column(Modifier.fillMaxSize()) {
 
-            // سربرگ مرتب‌شده
+            // =========================
+            // سربرگ جدید
+            // =========================
+
             Row(
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth()
                     .height(68.dp)
-                    .background(Color.White)
-                    .border(
-                        width = 1.dp,
-                        color = BorderColor
-                    )
-                    .padding(horizontal = 16.dp),
+                    .background(Blue)
+                    .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     "حساب‌بان",
-                    color = Blue,
-                    fontSize = 22.sp,
+                    color = Color.White,
+                    fontSize = 23.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
 
                 TextButton(
-                    onClick = { menuOpen = true },
-                    contentPadding = PaddingValues(
-                        horizontal = 10.dp,
-                        vertical = 4.dp
-                    )
+                    onClick = { menuOpen = true }
                 ) {
-                    Text("☰", fontSize = 27.sp, color = Blue)
+                    Text(
+                        "☰",
+                        fontSize = 29.sp,
+                        color = Color.White
+                    )
                 }
             }
 
@@ -636,262 +750,310 @@ fun HesabBanScreen() {
                 Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 13.dp, vertical = 10.dp)
+                    .padding(horizontal = 13.dp, vertical = 12.dp)
             ) {
+
                 when (page) {
 
+                    // =========================
+                    // صفحه خانه
+                    // =========================
+
                     "خانه" -> {
-                        SectionTitle(
-                            "مدیریت درآمد و هزینه",
-                            "تراکنش‌های روزانه خود را ثبت و مدیریت کن"
-                        )
 
-                        Spacer(Modifier.height(9.dp))
-
-                        Card(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = SurfaceCard
-                            ),
-                            elevation = CardDefaults.cardElevation(2.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+
                             Column(
-                                Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 5.dp)
                             ) {
-                                CardHeading(
-                                    "ثبت تراکنش جدید",
-                                    "اطلاعات درآمد یا هزینه را وارد کن"
+                                Text(
+                                    "مدیریت درآمد و هزینه",
+                                    color = Color(0xFF124477),
+                                    fontSize = 21.sp,
+                                    fontWeight = FontWeight.ExtraBold
                                 )
 
-                                // انتخاب نوع تراکنش
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
-                                ) {
-                                    TypeChoiceChip(
-                                        title = "درآمد",
-                                        selected = type == "درآمد",
-                                        color = IncomeGreen,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        type = "درآمد"
-                                    }
+                                Spacer(Modifier.height(5.dp))
 
-                                    TypeChoiceChip(
-                                        title = "هزینه",
-                                        selected = type == "هزینه",
-                                        color = ExpenseRed,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        type = "هزینه"
-                                    }
-                                }
-
-                                OutlinedTextField(
-                                    value = amount,
-                                    onValueChange = {
-                                        amount = normalizeNumber(it)
-                                            .filter { c -> c.isDigit() || c == '.' }
-                                    },
-                                    label = { Text("مبلغ") },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 54.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number
-                                    ),
-                                    singleLine = true,
-                                    colors = fieldColors()
+                                Text(
+                                    "تراکنش‌های روزانه خود را ثبت و مدیریت کنید",
+                                    color = TextMuted,
+                                    fontSize = 13.sp
                                 )
+                            }
 
-                                OutlinedTextField(
-                                    value = date,
-                                    onValueChange = {
-                                        date = normalizeNumber(it)
-                                            .filter { c -> c.isDigit() || c == '/' }
-                                    },
-                                    label = {
-                                        Text("تاریخ شمسی (مثلاً ۱۴۰۵/۱۰/۰۲)")
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 54.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Text
-                                    ),
-                                    singleLine = true,
-                                    colors = fieldColors()
-                                )
+                            // انتخاب نوع تراکنش
 
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color.White
+                                ),
+                                elevation = CardDefaults.cardElevation(2.dp)
+                            ) {
                                 Column(
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    Modifier.padding(13.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Text(
-                                        "حساب مربوطه",
+                                        "ثبت تراکنش جدید",
                                         color = Blue,
-                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+
+                                    Text(
+                                        "نوع تراکنش را انتخاب کنید",
+                                        color = TextMuted,
                                         fontSize = 12.sp
                                     )
 
                                     Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        TypeChoiceChip(
+                                            title = "هزینه",
+                                            selected = type == "هزینه",
+                                            color = ExpenseRed,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            type = "هزینه"
+                                        }
+
+                                        TypeChoiceChip(
+                                            title = "درآمد",
+                                            selected = type == "درآمد",
+                                            color = IncomeGreen,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            type = "درآمد"
+                                        }
+                                    }
+                                }
+                            }
+
+                            // مبلغ
+
+                            ModernFormField(
+                                title = "مبلغ",
+                                value = amount,
+                                onValueChange = {
+                                    amount = normalizeNumber(it)
+                                        .filter {
+                                            c -> c.isDigit() || c == '.'
+                                        }
+                                },
+                                placeholder = "مبلغ را وارد کنید",
+                                keyboardType = KeyboardType.Number
+                            )
+
+                            // تاریخ
+
+                            ModernFormField(
+                                title = "تاریخ شمسی",
+                                value = date,
+                                onValueChange = {
+                                    date = normalizeNumber(it)
+                                        .filter {
+                                            c -> c.isDigit() || c == '/'
+                                        }
+                                },
+                                placeholder = "مثلاً ۱۴۰۵/۱۰/۰۲",
+                                keyboardType = KeyboardType.Text
+                            )
+
+                            // حساب مربوطه
+
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(17.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color.White
+                                ),
+                                elevation = CardDefaults.cardElevation(2.dp)
+                            ) {
+                                Column(
+                                    Modifier.padding(13.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text(
+                                        "حساب مربوطه",
+                                        color = Color(0xFF124477),
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
                                     ) {
                                         listOf("نقدی", "بانکی", "دلار").forEach {
                                             FilterChip(
                                                 selected = account == it,
                                                 onClick = { account = it },
                                                 label = {
-                                                    Text(it, fontSize = 12.sp)
+                                                    Text(
+                                                        it,
+                                                        fontSize = 13.sp,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
                                                 },
                                                 colors = chipColors()
                                             )
                                         }
                                     }
                                 }
+                            }
 
-                                if (type == "درآمد") {
-                                    OutlinedTextField(
-                                        value = incomeSource,
-                                        onValueChange = { incomeSource = it },
-                                        label = { Text("منبع درآمد") },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 54.dp),
-                                        shape = RoundedCornerShape(12.dp),
-                                        singleLine = true,
-                                        colors = fieldColors()
-                                    )
-                                }
+                            // منبع درآمد
 
-                                if (type == "هزینه") {
-                                    OutlinedTextField(
-                                        value = place,
-                                        onValueChange = { place = it },
-                                        label = { Text("محل هزینه") },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 54.dp),
-                                        shape = RoundedCornerShape(12.dp),
-                                        singleLine = true,
-                                        colors = fieldColors()
-                                    )
+                            if (type == "درآمد") {
+                                ModernFormField(
+                                    title = "منبع درآمد",
+                                    value = incomeSource,
+                                    onValueChange = { incomeSource = it },
+                                    placeholder = "مثلاً حقوق، فروش، سود و ..."
+                                )
+                            }
 
-                                    OutlinedTextField(
-                                        value = reason,
-                                        onValueChange = { reason = it },
-                                        label = { Text("علت هزینه") },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 54.dp),
-                                        shape = RoundedCornerShape(12.dp),
-                                        singleLine = true,
-                                        colors = fieldColors()
-                                    )
-                                }
+                            // محل و علت هزینه
 
-                                OutlinedTextField(
-                                    value = description,
-                                    onValueChange = { description = it },
-                                    label = { Text("توضیحات (اختیاری)") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp),
-                                    minLines = 2,
-                                    maxLines = 2,
-                                    colors = fieldColors()
+                            if (type == "هزینه") {
+
+                                ModernFormField(
+                                    title = "محل هزینه",
+                                    value = place,
+                                    onValueChange = { place = it },
+                                    placeholder = "مثلاً فروشگاه، رستوران و ..."
                                 )
 
-                                OutlinedTextField(
-                                    value = dollarRate,
-                                    onValueChange = {
-                                        dollarRate = normalizeNumber(it)
-                                            .filter { c -> c.isDigit() || c == '.' }
-                                    },
-                                    label = { Text("نرخ دلار (اختیاری)") },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 54.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number
-                                    ),
-                                    singleLine = true,
-                                    colors = fieldColors()
+                                ModernFormField(
+                                    title = "علت هزینه",
+                                    value = reason,
+                                    onValueChange = { reason = it },
+                                    placeholder = "مثلاً خرید مواد غذایی و ..."
                                 )
+                            }
 
-                                Button(
-                                    onClick = {
-                                        val number = normalizeNumber(amount).toDoubleOrNull()
-                                        val cleanDate = normalizeNumber(date)
+                            // توضیحات
 
-                                        if (
-                                            number == null ||
-                                            number <= 0 ||
-                                            !isValidJalaliDate(cleanDate)
-                                        ) {
-                                            message = "مبلغ معتبر و تاریخ شمسی صحیح وارد کنید"
-                                        } else {
-                                            val item = Transaction(
-                                                type = type,
-                                                amount = amount,
-                                                date = convertOldDate(cleanDate),
-                                                account = account,
-                                                place = if (type == "هزینه") place else "",
-                                                reason = if (type == "هزینه") reason else "",
-                                                description = description,
-                                                dollarRate = dollarRate,
-                                                incomeSource = if (type == "درآمد") incomeSource else ""
-                                            )
+                            ModernFormField(
+                                title = "توضیحات (اختیاری)",
+                                value = description,
+                                onValueChange = { description = it },
+                                placeholder = "توضیحات بیشتر را بنویسید",
+                                singleLine = false,
+                                minLines = 3
+                            )
 
-                                            transactions.add(0, item)
-                                            saveTransactions(context, transactions)
+                            // نرخ دلار
 
-                                            amount = ""
-                                            place = ""
-                                            reason = ""
-                                            description = ""
-                                            dollarRate = ""
-                                            incomeSource = ""
-                                            date = todayJalali()
-                                            message = SUCCESS_MESSAGE
+                            ModernFormField(
+                                title = "نرخ دلار (اختیاری)",
+                                value = dollarRate,
+                                onValueChange = {
+                                    dollarRate = normalizeNumber(it)
+                                        .filter {
+                                            c -> c.isDigit() || c == '.'
                                         }
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(46.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Blue,
-                                        contentColor = Color.White
-                                    )
-                                ) {
-                                    Text(
-                                        "ثبت تراکنش",
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
+                                },
+                                placeholder = "نرخ دلار را وارد کنید",
+                                keyboardType = KeyboardType.Number
+                            )
 
-                                if (message.isNotEmpty()) {
-                                    Text(
-                                        message,
-                                        color = if (message == SUCCESS_MESSAGE) {
-                                            IncomeGreen
-                                        } else {
-                                            ExpenseRed
-                                        },
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 12.sp
-                                    )
-                                }
+                            // دکمه ثبت تراکنش
+
+                            Button(
+                                onClick = {
+
+                                    val number =
+                                        normalizeNumber(amount).toDoubleOrNull()
+
+                                    val cleanDate = normalizeNumber(date)
+
+                                    if (
+                                        number == null ||
+                                        number <= 0 ||
+                                        !isValidJalaliDate(cleanDate)
+                                    ) {
+
+                                        message =
+                                            "مبلغ معتبر و تاریخ شمسی صحیح وارد کنید"
+
+                                    } else {
+
+                                        val item = Transaction(
+                                            type = type,
+                                            amount = amount,
+                                            date = convertOldDate(cleanDate),
+                                            account = account,
+                                            place = if (type == "هزینه") place else "",
+                                            reason = if (type == "هزینه") reason else "",
+                                            description = description,
+                                            dollarRate = dollarRate,
+                                            incomeSource = if (type == "درآمد")
+                                                incomeSource else ""
+                                        )
+
+                                        transactions.add(0, item)
+
+                                        saveTransactions(
+                                            context,
+                                            transactions
+                                        )
+
+                                        amount = ""
+                                        place = ""
+                                        reason = ""
+                                        description = ""
+                                        dollarRate = ""
+                                        incomeSource = ""
+                                        date = todayJalali()
+
+                                        message = SUCCESS_MESSAGE
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(57.dp),
+                                shape = RoundedCornerShape(17.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Blue,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(
+                                    "ثبت تراکنش",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+
+                            if (message.isNotBlank()) {
+                                Text(
+                                    message,
+                                    color = if (message == SUCCESS_MESSAGE)
+                                        IncomeGreen else ExpenseRed,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
                             }
                         }
                     }
 
+                    // =========================
+                    // گزارش کلی
+                    // =========================
+
                     "گزارش کلی" -> {
+
                         SectionTitle(
                             "گزارش مالی",
                             "گزارش ماهانه و سالانه درآمد و هزینه"
@@ -907,6 +1069,7 @@ fun HesabBanScreen() {
                             )
                         ) {
                             Column(Modifier.padding(11.dp)) {
+
                                 Text(
                                     "انتخاب ماه",
                                     color = Blue,
@@ -916,18 +1079,26 @@ fun HesabBanScreen() {
                                 Spacer(Modifier.height(6.dp))
 
                                 Row(
-                                    Modifier.horizontalScroll(rememberScrollState()),
+                                    Modifier.horizontalScroll(
+                                        rememberScrollState()
+                                    ),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    jalaliMonths.forEachIndexed { index, monthName ->
+                                    jalaliMonths.forEachIndexed {
+                                        index, monthName ->
+
                                         val monthNumber = index + 1
+
                                         FilterChip(
                                             selected = selectedReportMonth == monthNumber,
                                             onClick = {
                                                 selectedReportMonth = monthNumber
                                             },
                                             label = {
-                                                Text(monthName, fontSize = 12.sp)
+                                                Text(
+                                                    monthName,
+                                                    fontSize = 12.sp
+                                                )
                                             },
                                             colors = chipColors()
                                         )
@@ -947,6 +1118,7 @@ fun HesabBanScreen() {
                             elevation = CardDefaults.cardElevation(2.dp)
                         ) {
                             Column(Modifier.padding(12.dp)) {
+
                                 CardHeading(
                                     "گزارش ماهانه",
                                     "${jalaliMonths[selectedReportMonth - 1]} $currentYear"
@@ -982,6 +1154,7 @@ fun HesabBanScreen() {
 
                                 if (selectedMonthTransactions.isEmpty()) {
                                     Spacer(Modifier.height(7.dp))
+
                                     Text(
                                         "برای این ماه تراکنشی ثبت نشده است.",
                                         color = TextMuted,
@@ -1002,6 +1175,7 @@ fun HesabBanScreen() {
                             elevation = CardDefaults.cardElevation(2.dp)
                         ) {
                             Column(Modifier.padding(12.dp)) {
+
                                 CardHeading(
                                     "گزارش سالانه",
                                     "مقایسه عملکرد ۱۲ ماه سال $currentYear"
@@ -1046,7 +1220,12 @@ fun HesabBanScreen() {
                         }
                     }
 
+                    // =========================
+                    // تراکنش‌های ثبت‌شده
+                    // =========================
+
                     "تراکنش‌های ثبت‌شده" -> {
+
                         SectionTitle(
                             "تراکنش‌های ثبت‌شده",
                             "برای ویرایش هر ردیف، انگشت خود را روی آن نگه دارید."
@@ -1055,20 +1234,26 @@ fun HesabBanScreen() {
                         Spacer(Modifier.height(8.dp))
 
                         if (transactions.isEmpty()) {
+
                             Text(
                                 "هنوز تراکنشی ثبت نشده است",
                                 color = TextMuted
                             )
+
                         } else {
+
                             TransactionsTable(
                                 items = transactions,
+
                                 onUpdate = { oldItem, newItem ->
                                     val index = transactions.indexOf(oldItem)
+
                                     if (index >= 0) {
                                         transactions[index] = newItem
                                         saveTransactions(context, transactions)
                                     }
                                 },
+
                                 onDelete = { item ->
                                     transactions.remove(item)
                                     saveTransactions(context, transactions)
@@ -1077,7 +1262,12 @@ fun HesabBanScreen() {
                         }
                     }
 
+                    // =========================
+                    // جستجو
+                    // =========================
+
                     "جستجو" -> {
+
                         SectionTitle("جستجوی تراکنش‌ها")
 
                         Spacer(Modifier.height(8.dp))
@@ -1093,6 +1283,7 @@ fun HesabBanScreen() {
                                 Modifier.padding(11.dp),
                                 verticalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
+
                                 Text(
                                     "نوع تراکنش",
                                     color = Blue,
@@ -1103,6 +1294,7 @@ fun HesabBanScreen() {
                                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
                                     listOf("همه", "درآمد", "هزینه").forEach {
+
                                         FilterChip(
                                             selected = searchType == it,
                                             onClick = { searchType = it },
@@ -1116,9 +1308,13 @@ fun HesabBanScreen() {
                                     value = searchAmount,
                                     onValueChange = {
                                         searchAmount = normalizeNumber(it)
-                                            .filter { c -> c.isDigit() || c == '.' }
+                                            .filter {
+                                                c -> c.isDigit() || c == '.'
+                                            }
                                     },
-                                    label = { Text("جستجو بر اساس مبلغ") },
+                                    label = {
+                                        Text("جستجو بر اساس مبلغ")
+                                    },
                                     modifier = Modifier.fillMaxWidth(),
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Number
@@ -1131,7 +1327,9 @@ fun HesabBanScreen() {
                                     value = startDate,
                                     onValueChange = {
                                         startDate = normalizeNumber(it)
-                                            .filter { c -> c.isDigit() || c == '/' }
+                                            .filter {
+                                                c -> c.isDigit() || c == '/'
+                                            }
                                     },
                                     label = { Text("از تاریخ شمسی") },
                                     modifier = Modifier.fillMaxWidth(),
@@ -1146,7 +1344,9 @@ fun HesabBanScreen() {
                                     value = endDate,
                                     onValueChange = {
                                         endDate = normalizeNumber(it)
-                                            .filter { c -> c.isDigit() || c == '/' }
+                                            .filter {
+                                                c -> c.isDigit() || c == '/'
+                                            }
                                     },
                                     label = { Text("تا تاریخ شمسی") },
                                     modifier = Modifier.fillMaxWidth(),
@@ -1181,20 +1381,26 @@ fun HesabBanScreen() {
                         Spacer(Modifier.height(5.dp))
 
                         if (filteredTransactions.isEmpty()) {
+
                             Text(
                                 "تراکنشی با این مشخصات پیدا نشد",
                                 color = TextMuted
                             )
+
                         } else {
+
                             TransactionsTable(
                                 items = filteredTransactions,
+
                                 onUpdate = { oldItem, newItem ->
                                     val index = transactions.indexOf(oldItem)
+
                                     if (index >= 0) {
                                         transactions[index] = newItem
                                         saveTransactions(context, transactions)
                                     }
                                 },
+
                                 onDelete = { item ->
                                     transactions.remove(item)
                                     saveTransactions(context, transactions)
@@ -1203,7 +1409,12 @@ fun HesabBanScreen() {
                         }
                     }
 
+                    // =========================
+                    // نرخ دلار
+                    // =========================
+
                     "نرخ دلار" -> {
+
                         SectionTitle("نرخ دلار ثبت‌شده")
 
                         Spacer(Modifier.height(8.dp))
@@ -1220,6 +1431,7 @@ fun HesabBanScreen() {
                         }
 
                         rates.forEach {
+
                             Card(
                                 Modifier
                                     .fillMaxWidth()
@@ -1230,19 +1442,23 @@ fun HesabBanScreen() {
                                 )
                             ) {
                                 Column(Modifier.padding(11.dp)) {
+
                                     Text(
                                         "تاریخ: ${it.date}",
                                         color = TextPrimary
                                     )
+
                                     Text(
                                         "نرخ دلار: ${it.dollarRate}",
                                         color = Blue,
                                         fontWeight = FontWeight.Bold
                                     )
+
                                     Text(
                                         "نوع تراکنش: ${it.type}",
                                         color = TextMuted
                                     )
+
                                     Text(
                                         "مبلغ تراکنش: ${it.amount}",
                                         color = TextMuted
@@ -1252,7 +1468,12 @@ fun HesabBanScreen() {
                         }
                     }
 
+                    // =========================
+                    // حذف تراکنش‌ها
+                    // =========================
+
                     "حذف تراکنش‌ها" -> {
+
                         SectionTitle(
                             "حذف تراکنش‌ها",
                             "تراکنش‌هایی را که می‌خواهی حذف شوند انتخاب کن."
@@ -1265,6 +1486,7 @@ fun HesabBanScreen() {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+
                             Text(
                                 "انتخاب‌شده: ${selectedIndices.size}",
                                 color = Blue,
@@ -1277,7 +1499,9 @@ fun HesabBanScreen() {
                                         selectedIndices.clear()
                                     } else {
                                         selectedIndices.clear()
-                                        selectedIndices.addAll(transactions.indices.toList())
+                                        selectedIndices.addAll(
+                                            transactions.indices.toList()
+                                        )
                                     }
                                 }
                             ) {
@@ -1290,12 +1514,16 @@ fun HesabBanScreen() {
                         }
 
                         if (transactions.isEmpty()) {
+
                             Text(
                                 "هیچ تراکنشی برای حذف وجود ندارد",
                                 color = TextMuted
                             )
+
                         } else {
+
                             transactions.forEachIndexed { index, item ->
+
                                 Card(
                                     Modifier
                                         .fillMaxWidth()
@@ -1305,6 +1533,7 @@ fun HesabBanScreen() {
                                         containerColor = SurfaceCard
                                     )
                                 ) {
+
                                     Row(
                                         Modifier
                                             .fillMaxWidth()
@@ -1318,8 +1547,10 @@ fun HesabBanScreen() {
                                             .padding(9.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
+
                                         Checkbox(
                                             checked = selectedIndices.contains(index),
+
                                             onCheckedChange = { checked ->
                                                 if (checked) {
                                                     if (!selectedIndices.contains(index)) {
@@ -1329,6 +1560,7 @@ fun HesabBanScreen() {
                                                     selectedIndices.remove(index)
                                                 }
                                             },
+
                                             colors = CheckboxDefaults.colors(
                                                 checkedColor = Blue,
                                                 uncheckedColor = TextMuted
@@ -1336,13 +1568,11 @@ fun HesabBanScreen() {
                                         )
 
                                         Column(Modifier.weight(1f)) {
+
                                             Text(
                                                 "${item.type} - ${item.amount}",
-                                                color = if (item.type == "درآمد") {
-                                                    IncomeGreen
-                                                } else {
-                                                    ExpenseRed
-                                                },
+                                                color = if (item.type == "درآمد")
+                                                    IncomeGreen else ExpenseRed,
                                                 fontWeight = FontWeight.Bold
                                             )
 
@@ -1382,8 +1612,12 @@ fun HesabBanScreen() {
             }
         }
 
+        // =========================
         // منوی کناری
+        // =========================
+
         if (menuOpen) {
+
             Box(
                 Modifier
                     .fillMaxSize()
@@ -1400,6 +1634,7 @@ fun HesabBanScreen() {
                     .border(1.dp, BorderColor)
                     .padding(16.dp)
             ) {
+
                 Spacer(Modifier.height(28.dp))
 
                 Text(
@@ -1425,12 +1660,14 @@ fun HesabBanScreen() {
                     "نرخ دلار",
                     "حذف تراکنش‌ها"
                 ).forEach { menuItem ->
+
                     val selected = page == menuItem
 
                     TextButton(
                         onClick = {
                             page = menuItem
                             menuOpen = false
+
                             if (menuItem == "حذف تراکنش‌ها") {
                                 selectedIndices.clear()
                             }
@@ -1438,14 +1675,17 @@ fun HesabBanScreen() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                if (selected) Blue.copy(alpha = 0.09f)
+                                if (selected)
+                                    Blue.copy(alpha = 0.09f)
                                 else Color.Transparent,
                                 RoundedCornerShape(12.dp)
                             ),
                         colors = ButtonDefaults.textButtonColors(
-                            contentColor = if (selected) Blue else TextPrimary
+                            contentColor = if (selected)
+                                Blue else TextPrimary
                         )
                     ) {
+
                         Text(
                             menuItem,
                             color = if (selected) Blue else TextPrimary,
@@ -1473,26 +1713,35 @@ fun HesabBanScreen() {
             }
         }
 
+        // =========================
         // تأیید حذف گروهی
+        // =========================
+
         if (showBulkDeleteDialog) {
+
             AlertDialog(
                 onDismissRequest = {
                     showBulkDeleteDialog = false
                 },
+
                 containerColor = SurfaceCard,
                 titleContentColor = TextPrimary,
                 textContentColor = TextMuted,
+
                 title = {
                     Text("تأیید حذف تراکنش‌ها")
                 },
+
                 text = {
                     Text(
                         "آیا از حذف ${selectedIndices.size} تراکنش انتخاب‌شده مطمئن هستی؟"
                     )
                 },
+
                 confirmButton = {
                     TextButton(
                         onClick = {
+
                             selectedIndices
                                 .sortedDescending()
                                 .forEach { index ->
@@ -1502,6 +1751,7 @@ fun HesabBanScreen() {
                                 }
 
                             saveTransactions(context, transactions)
+
                             selectedIndices.clear()
                             showBulkDeleteDialog = false
                         }
@@ -1509,6 +1759,7 @@ fun HesabBanScreen() {
                         Text("حذف", color = ExpenseRed)
                     }
                 },
+
                 dismissButton = {
                     TextButton(
                         onClick = {
@@ -1523,7 +1774,10 @@ fun HesabBanScreen() {
     }
 }
 
+// ===============================
 // رنگ فیلدهای ورودی
+// ===============================
+
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = TextPrimary,
@@ -1533,8 +1787,8 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedLabelColor = Blue,
     unfocusedLabelColor = TextMuted,
     cursorColor = Blue,
-    focusedContainerColor = SurfaceTop,
-    unfocusedContainerColor = SurfaceTop
+    focusedContainerColor = Color(0xFFF3F8FF),
+    unfocusedContainerColor = Color(0xFFF3F8FF)
 )
 
 @Composable
@@ -1545,6 +1799,10 @@ private fun chipColors() = FilterChipDefaults.filterChipColors(
     labelColor = TextMuted
 )
 
+// ===============================
+// جدول تراکنش‌ها
+// ===============================
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TransactionsTable(
@@ -1552,6 +1810,7 @@ private fun TransactionsTable(
     onUpdate: (Transaction, Transaction) -> Unit,
     onDelete: (Transaction) -> Unit
 ) {
+
     var itemToEdit by remember {
         mutableStateOf<Transaction?>(null)
     }
@@ -1576,6 +1835,7 @@ private fun TransactionsTable(
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
     ) {
+
         Row(
             Modifier.background(LightBlue),
             verticalAlignment = Alignment.CenterVertically
@@ -1591,6 +1851,7 @@ private fun TransactionsTable(
         }
 
         items.forEachIndexed { index, item ->
+
             val rowColor = if (index % 2 == 0) {
                 SurfaceCard
             } else {
@@ -1608,6 +1869,7 @@ private fun TransactionsTable(
                     ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 val values = listOf(
                     (index + 1).toString(),
                     item.type,
@@ -1622,8 +1884,11 @@ private fun TransactionsTable(
                 )
 
                 values.forEachIndexed { cellIndex, value ->
+
                     val textColor = when (cellIndex) {
-                        1 -> if (item.type == "درآمد") IncomeGreen else ExpenseRed
+                        1 -> if (item.type == "درآمد")
+                            IncomeGreen else ExpenseRed
+
                         else -> TextPrimary
                     }
 
@@ -1636,20 +1901,27 @@ private fun TransactionsTable(
                 }
             }
 
-            HorizontalDivider(color = BorderColor, thickness = 1.dp)
+            HorizontalDivider(
+                color = BorderColor,
+                thickness = 1.dp
+            )
         }
     }
 
     itemToEdit?.let { item ->
+
         EditTransactionDialog(
             item = item,
+
             onDismiss = {
                 itemToEdit = null
             },
+
             onSave = { updated ->
                 onUpdate(item, updated)
                 itemToEdit = null
             },
+
             onDelete = {
                 itemToEdit = null
                 itemToDelete = item
@@ -1658,19 +1930,25 @@ private fun TransactionsTable(
     }
 
     if (itemToDelete != null) {
+
         AlertDialog(
             onDismissRequest = {
                 itemToDelete = null
             },
+
             containerColor = SurfaceCard,
+
             titleContentColor = TextPrimary,
             textContentColor = TextMuted,
+
             title = {
                 Text("حذف تراکنش")
             },
+
             text = {
                 Text("آیا از حذف این تراکنش مطمئن هستی؟")
             },
+
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1681,9 +1959,12 @@ private fun TransactionsTable(
                     Text("حذف", color = ExpenseRed)
                 }
             },
+
             dismissButton = {
                 TextButton(
-                    onClick = { itemToDelete = null }
+                    onClick = {
+                        itemToDelete = null
+                    }
                 ) {
                     Text("انصراف", color = TextMuted)
                 }
@@ -1692,6 +1973,10 @@ private fun TransactionsTable(
     }
 }
 
+// ===============================
+// پنجره ویرایش تراکنش
+// ===============================
+
 @Composable
 private fun EditTransactionDialog(
     item: Transaction,
@@ -1699,41 +1984,77 @@ private fun EditTransactionDialog(
     onSave: (Transaction) -> Unit,
     onDelete: () -> Unit
 ) {
+
     val fixedType = item.type
 
-    var amount by remember(item) { mutableStateOf(item.amount) }
-    var date by remember(item) { mutableStateOf(item.date) }
-    var account by remember(item) { mutableStateOf(item.account) }
-    var place by remember(item) { mutableStateOf(item.place) }
-    var reason by remember(item) { mutableStateOf(item.reason) }
-    var description by remember(item) { mutableStateOf(item.description) }
-    var dollarRate by remember(item) { mutableStateOf(item.dollarRate) }
-    var incomeSource by remember(item) { mutableStateOf(item.incomeSource) }
-    var error by remember(item) { mutableStateOf("") }
+    var amount by remember(item) {
+        mutableStateOf(item.amount)
+    }
+
+    var date by remember(item) {
+        mutableStateOf(item.date)
+    }
+
+    var account by remember(item) {
+        mutableStateOf(item.account)
+    }
+
+    var place by remember(item) {
+        mutableStateOf(item.place)
+    }
+
+    var reason by remember(item) {
+        mutableStateOf(item.reason)
+    }
+
+    var description by remember(item) {
+        mutableStateOf(item.description)
+    }
+
+    var dollarRate by remember(item) {
+        mutableStateOf(item.dollarRate)
+    }
+
+    var incomeSource by remember(item) {
+        mutableStateOf(item.incomeSource)
+    }
+
+    var error by remember(item) {
+        mutableStateOf("")
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceCard,
         titleContentColor = TextPrimary,
         textContentColor = TextPrimary,
+
         title = {
             Text(
-                if (fixedType == "هزینه") "ویرایش هزینه" else "ویرایش درآمد",
-                color = if (fixedType == "درآمد") IncomeGreen else ExpenseRed,
+                if (fixedType == "هزینه")
+                    "ویرایش هزینه" else "ویرایش درآمد",
+
+                color = if (fixedType == "درآمد")
+                    IncomeGreen else ExpenseRed,
+
                 fontWeight = FontWeight.Bold
             )
         },
+
         text = {
             Column(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(max = 470.dp)
                     .verticalScroll(rememberScrollState()),
+
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
+
                 Text(
                     "نوع تراکنش: $fixedType",
-                    color = if (fixedType == "درآمد") IncomeGreen else ExpenseRed,
+                    color = if (fixedType == "درآمد")
+                        IncomeGreen else ExpenseRed,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -1741,7 +2062,9 @@ private fun EditTransactionDialog(
                     value = amount,
                     onValueChange = {
                         amount = normalizeNumber(it)
-                            .filter { c -> c.isDigit() || c == '.' }
+                            .filter {
+                                c -> c.isDigit() || c == '.'
+                            }
                     },
                     label = { Text("مبلغ") },
                     modifier = Modifier.fillMaxWidth(),
@@ -1756,7 +2079,9 @@ private fun EditTransactionDialog(
                     value = date,
                     onValueChange = {
                         date = normalizeNumber(it)
-                            .filter { c -> c.isDigit() || c == '/' }
+                            .filter {
+                                c -> c.isDigit() || c == '/'
+                            }
                     },
                     label = { Text("تاریخ شمسی") },
                     modifier = Modifier.fillMaxWidth(),
@@ -1767,10 +2092,16 @@ private fun EditTransactionDialog(
                     colors = fieldColors()
                 )
 
-                Text("حساب مربوطه", color = Blue)
+                Text(
+                    "حساب مربوطه",
+                    color = Blue
+                )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     listOf("نقدی", "بانکی", "دلار").forEach {
+
                         FilterChip(
                             selected = account == it,
                             onClick = { account = it },
@@ -1781,6 +2112,7 @@ private fun EditTransactionDialog(
                 }
 
                 if (fixedType == "درآمد") {
+
                     OutlinedTextField(
                         value = incomeSource,
                         onValueChange = { incomeSource = it },
@@ -1792,6 +2124,7 @@ private fun EditTransactionDialog(
                 }
 
                 if (fixedType == "هزینه") {
+
                     OutlinedTextField(
                         value = place,
                         onValueChange = { place = it },
@@ -1825,7 +2158,9 @@ private fun EditTransactionDialog(
                     value = dollarRate,
                     onValueChange = {
                         dollarRate = normalizeNumber(it)
-                            .filter { c -> c.isDigit() || c == '.' }
+                            .filter {
+                                c -> c.isDigit() || c == '.'
+                            }
                     },
                     label = { Text("نرخ دلار") },
                     modifier = Modifier.fillMaxWidth(),
@@ -1837,14 +2172,22 @@ private fun EditTransactionDialog(
                 )
 
                 if (error.isNotBlank()) {
-                    Text(error, color = ExpenseRed, fontSize = 12.sp)
+                    Text(
+                        error,
+                        color = ExpenseRed,
+                        fontSize = 12.sp
+                    )
                 }
             }
         },
+
         confirmButton = {
             TextButton(
                 onClick = {
-                    val number = normalizeNumber(amount).toDoubleOrNull()
+
+                    val number =
+                        normalizeNumber(amount).toDoubleOrNull()
+
                     val cleanDate = normalizeNumber(date)
 
                     if (
@@ -1852,40 +2195,62 @@ private fun EditTransactionDialog(
                         number <= 0 ||
                         !isValidJalaliDate(cleanDate)
                     ) {
-                        error = "مبلغ معتبر و تاریخ شمسی صحیح وارد کنید"
+
+                        error =
+                            "مبلغ معتبر و تاریخ شمسی صحیح وارد کنید"
+
                     } else {
+
                         onSave(
                             Transaction(
                                 type = fixedType,
                                 amount = amount,
                                 date = convertOldDate(cleanDate),
                                 account = account,
-                                place = if (fixedType == "هزینه") place else "",
-                                reason = if (fixedType == "هزینه") reason else "",
+                                place = if (fixedType == "هزینه")
+                                    place else "",
+                                reason = if (fixedType == "هزینه")
+                                    reason else "",
                                 description = description,
                                 dollarRate = dollarRate,
-                                incomeSource = if (fixedType == "درآمد") incomeSource else ""
+                                incomeSource = if (fixedType == "درآمد")
+                                    incomeSource else ""
                             )
                         )
                     }
                 }
             ) {
-                Text("ذخیره تغییرات", color = Blue)
+                Text(
+                    "ذخیره تغییرات",
+                    color = Blue
+                )
             }
         },
+
         dismissButton = {
             Row {
+
                 TextButton(onClick = onDelete) {
-                    Text("حذف", color = ExpenseRed)
+                    Text(
+                        "حذف",
+                        color = ExpenseRed
+                    )
                 }
 
                 TextButton(onClick = onDismiss) {
-                    Text("انصراف", color = TextMuted)
+                    Text(
+                        "انصراف",
+                        color = TextMuted
+                    )
                 }
             }
         }
     )
 }
+
+// ===============================
+// سلول جدول
+// ===============================
 
 @Composable
 private fun TableCell(
@@ -1904,7 +2269,8 @@ private fun TableCell(
             text = value,
             color = color,
             fontSize = 12.sp,
-            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (bold)
+                FontWeight.Bold else FontWeight.Normal,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -1912,21 +2278,33 @@ private fun TableCell(
     }
 }
 
+// ===============================
 // نمودار ماهانه
+// ===============================
+
 @Composable
 private fun IncomeExpenseChart(
     income: Double,
     expense: Double
 ) {
+
     val maxValue = maxOf(income, expense, 1.0)
 
     Column(
         Modifier
             .fillMaxWidth()
-            .background(LightBlue, RoundedCornerShape(15.dp))
-            .border(1.dp, BorderColor, RoundedCornerShape(15.dp))
+            .background(
+                LightBlue,
+                RoundedCornerShape(15.dp)
+            )
+            .border(
+                1.dp,
+                BorderColor,
+                RoundedCornerShape(15.dp)
+            )
             .padding(12.dp)
     ) {
+
         Text(
             "نمودار درآمد و هزینه ماهانه",
             color = Blue,
@@ -1940,6 +2318,7 @@ private fun IncomeExpenseChart(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
             ChartBar(
                 title = "درآمد",
                 value = income,
@@ -1967,10 +2346,12 @@ private fun ChartBar(
     color: Color,
     modifier: Modifier = Modifier
 ) {
+
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
         Text(
             formatWholeNumber(value),
             color = TextPrimary,
@@ -1986,8 +2367,10 @@ private fun ChartBar(
                 .fillMaxWidth()
                 .height(76.dp)
         ) {
+
             val barWidth = size.width * 0.34f
             val usableHeight = size.height * 0.88f
+
             val barHeight = if (value > 0) {
                 (value / maxValue).toFloat() * usableHeight
             } else {
@@ -2002,6 +2385,7 @@ private fun ChartBar(
             )
 
             if (value > 0) {
+
                 drawRoundRect(
                     color = color,
                     topLeft = Offset(
@@ -2026,11 +2410,15 @@ private fun ChartBar(
     }
 }
 
-// نمودار سالانه: ۱۲ ماه در ۳ ردیف و ۴ ستون
+// ===============================
+// نمودار سالانه
+// ===============================
+
 @Composable
 private fun AnnualIncomeExpenseChart(
     summaries: List<MonthlySummary>
 ) {
+
     val maxValue = maxOf(
         summaries.maxOfOrNull {
             maxOf(it.income, it.expense)
@@ -2041,10 +2429,18 @@ private fun AnnualIncomeExpenseChart(
     Column(
         Modifier
             .fillMaxWidth()
-            .background(LightBlue, RoundedCornerShape(15.dp))
-            .border(1.dp, BorderColor, RoundedCornerShape(15.dp))
+            .background(
+                LightBlue,
+                RoundedCornerShape(15.dp)
+            )
+            .border(
+                1.dp,
+                BorderColor,
+                RoundedCornerShape(15.dp)
+            )
             .padding(10.dp)
     ) {
+
         Text(
             "مقایسه درآمد و هزینه در ۱۲ ماه",
             color = Blue,
@@ -2059,19 +2455,25 @@ private fun AnnualIncomeExpenseChart(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             LegendItem("درآمد", IncomeGreen)
+
             Spacer(Modifier.width(20.dp))
+
             LegendItem("هزینه", ExpenseRed)
         }
 
         Spacer(Modifier.height(12.dp))
 
         summaries.chunked(4).forEach { rowMonths ->
+
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
+
                 rowMonths.forEach { summary ->
+
                     MonthBarItem(
                         summary = summary,
                         maxValue = maxValue,
@@ -2079,6 +2481,7 @@ private fun AnnualIncomeExpenseChart(
                     )
                 }
             }
+
             Spacer(Modifier.height(12.dp))
         }
     }
@@ -2089,15 +2492,18 @@ private fun LegendItem(
     title: String,
     color: Color
 ) {
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
+
         Box(
             Modifier
                 .size(9.dp)
                 .background(color, CircleShape)
         )
+
         Text(
             title,
             color = TextPrimary,
@@ -2113,6 +2519,7 @@ private fun MonthBarItem(
     maxValue: Double,
     modifier: Modifier = Modifier
 ) {
+
     Column(
         modifier
             .clip(RoundedCornerShape(10.dp))
@@ -2120,6 +2527,7 @@ private fun MonthBarItem(
             .padding(horizontal = 3.dp, vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
         Text(
             jalaliMonths[summary.month - 1],
             color = TextPrimary,
@@ -2151,6 +2559,7 @@ private fun MonthBarItem(
                 .fillMaxWidth()
                 .height(62.dp)
         ) {
+
             val gap = 3.dp.toPx()
             val barWidth = (size.width - gap * 3) / 2
             val usableHeight = size.height * 0.92f
@@ -2169,6 +2578,7 @@ private fun MonthBarItem(
             )
 
             if (summary.income > 0) {
+
                 drawRoundRect(
                     color = IncomeGreen,
                     topLeft = Offset(
@@ -2182,6 +2592,7 @@ private fun MonthBarItem(
             }
 
             if (summary.expense > 0) {
+
                 drawRoundRect(
                     color = ExpenseRed,
                     topLeft = Offset(
@@ -2197,14 +2608,35 @@ private fun MonthBarItem(
     }
 }
 
+// ===============================
+// نمایش خلاصه اعداد
+// ===============================
+
 private fun formatCompactAmount(value: Double): String {
+
     return when {
+
         value >= 1_000_000_000 ->
-            String.format(Locale.US, "%.1fB", value / 1_000_000_000)
+            String.format(
+                Locale.US,
+                "%.1fB",
+                value / 1_000_000_000
+            )
+
         value >= 1_000_000 ->
-            String.format(Locale.US, "%.1fM", value / 1_000_000)
+            String.format(
+                Locale.US,
+                "%.1fM",
+                value / 1_000_000
+            )
+
         value >= 1_000 ->
-            String.format(Locale.US, "%.0fK", value / 1_000)
+            String.format(
+                Locale.US,
+                "%.0fK",
+                value / 1_000
+            )
+
         else -> formatWholeNumber(value)
     }
 }
