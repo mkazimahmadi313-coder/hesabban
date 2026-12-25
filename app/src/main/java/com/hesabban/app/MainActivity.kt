@@ -1,4 +1,3 @@
-
 package com.hesabban.app
 
 import android.os.Bundle
@@ -8,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.*
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -402,8 +402,6 @@ private fun FormCard(
                     .padding(11.dp),
                 horizontalAlignment = Alignment.End
             ) {
-
-                // عنوان کاملاً راست‌چین
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Start,
@@ -431,7 +429,6 @@ private fun FormCard(
 
                 Spacer(Modifier.height(9.dp))
 
-                // کادر ورود اطلاعات با جهت راست به چپ
                 CompositionLocalProvider(
                     LocalLayoutDirection provides LayoutDirection.Rtl
                 ) {
@@ -727,8 +724,6 @@ fun HesabBanScreen() {
         }
     }
 
-    // تابع ثبت تراکنش؛ دکمه ثابت پایین صفحه از این استفاده می‌کند
-
     val registerTransaction: () -> Unit = {
         val number = normalizeNumber(amount).toDoubleOrNull()
         val cleanDate = normalizeNumber(date)
@@ -835,9 +830,11 @@ fun HesabBanScreen() {
             .background(PageBg)
     ) {
 
+        // ستون اصلی شامل سربرگ و محتوای قابل اسکرول
+
         Column(Modifier.fillMaxSize()) {
 
-            // سربرگ با انتقال دقیق محتوا به پایین ۲۵dp
+            // سربرگ
 
             Box(
                 modifier = Modifier
@@ -861,8 +858,6 @@ fun HesabBanScreen() {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
 
-                    // خانه در سمت راست
-
                     Text(
                         "⌂",
                         color = Color.White,
@@ -883,8 +878,6 @@ fun HesabBanScreen() {
                         modifier = Modifier.weight(1f)
                     )
 
-                    // منوی سه خط در سمت چپ
-
                     Text(
                         "☰",
                         color = Color.White,
@@ -903,6 +896,9 @@ fun HesabBanScreen() {
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 13.dp, vertical = 8.dp)
+                    .padding(
+                        bottom = if (page == "خانه") 85.dp else 8.dp
+                    )
             ) {
 
                 when (page) {
@@ -913,244 +909,235 @@ fun HesabBanScreen() {
 
                     "خانه" -> {
 
-Column(
-    Modifier
-        .weight(1f)
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 13.dp, vertical = 8.dp)
-        .padding(
-            bottom = if (page == "خانه") 85.dp else 8.dp
-        )
-) {
-                            Text(
-                                "تراکنش‌های روزانه خود را ثبت و مدیریت کنید",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 3.dp),
-                                color = TextMuted,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
+                        Text(
+                            "تراکنش‌های روزانه خود را ثبت و مدیریت کنید",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 3.dp),
+                            color = TextMuted,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
 
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            TypeChoiceChip(
+                                title = "هزینه",
+                                icon = "↑",
+                                selected = type == "هزینه",
+                                color = ExpenseRed,
+                                modifier = Modifier.weight(1f)
                             ) {
-                                TypeChoiceChip(
-                                    title = "هزینه",
-                                    icon = "↑",
-                                    selected = type == "هزینه",
-                                    color = ExpenseRed,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    type = "هزینه"
-                                }
-
-                                TypeChoiceChip(
-                                    title = "درآمد",
-                                    icon = "↓",
-                                    selected = type == "درآمد",
-                                    color = IncomeGreen,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    type = "درآمد"
-                                }
+                                type = "هزینه"
                             }
 
-                            FormCard(
-                                title = "مبلغ",
-                                icon = "💰",
-                                value = amount,
-                                onValueChange = {
-                                    amount = normalizeNumber(it)
-                                        .filter { c ->
-                                            c.isDigit() || c == '.'
-                                        }
-                                },
-                                placeholder = "مثال: 1,000,000",
-                                keyboardType = KeyboardType.Number,
-                                leadingText = "تومان"
-                            )
+                            TypeChoiceChip(
+                                title = "درآمد",
+                                icon = "↓",
+                                selected = type == "درآمد",
+                                color = IncomeGreen,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                type = "درآمد"
+                            }
+                        }
 
-                            FormCard(
-                                title = "تاریخ شمسی",
-                                icon = "▦",
-                                value = date,
-                                onValueChange = {
-                                    date = normalizeNumber(it)
-                                        .filter { c ->
-                                            c.isDigit() || c == '/'
-                                        }
-                                },
-                                placeholder = "۱۴۰۵/۱۰/۰۲",
-                                keyboardType = KeyboardType.Text
-                            )
-
-                            // حساب مربوطه
-
-CompositionLocalProvider(
-    LocalLayoutDirection provides LayoutDirection.Rtl
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(3.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.End
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "حساب مربوطه",
-                    modifier = Modifier.weight(1f),
-                    color = Color(0xFF124477),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Start,
-                    style = TextStyle(
-                        textDirection = TextDirection.Rtl
-                    )
-                )
-
-                Spacer(Modifier.width(9.dp))
-
-                Text("▤", fontSize = 23.sp)
-            }
-
-            Spacer(Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                listOf(
-                    Triple("دلار", "$", "دلار"),
-                    Triple("بانکی", "▣", "بانکی"),
-                    Triple("نقدی", "▣", "نقدی")
-                ).forEach { option ->
-
-                    val selected = account == option.third
-
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(54.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                if (selected) Color(0xFFD9EBFF)
-                                else Color(0xFFF5F7FC)
-                            )
-                            .border(
-                                if (selected) 2.dp else 1.dp,
-                                if (selected) Blue else BorderColor,
-                                RoundedCornerShape(16.dp)
-                            )
-                            .clickable {
-                                account = option.third
+                        FormCard(
+                            title = "مبلغ",
+                            icon = "💰",
+                            value = amount,
+                            onValueChange = {
+                                amount = normalizeNumber(it)
+                                    .filter { c ->
+                                        c.isDigit() || c == '.'
+                                    }
                             },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp)
-                        ) {
-                            Text(
-                                option.first,
-                                fontSize = 15.sp,
-                                color = TextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Start,
-                                style = TextStyle(
-                                    textDirection = TextDirection.Rtl
-                                )
-                            )
+                            placeholder = "مثال: 1,000,000",
+                            keyboardType = KeyboardType.Number,
+                            leadingText = "تومان"
+                        )
 
-                            Text(
-                                option.second,
-                                fontSize = 20.sp,
-                                color = Blue
+                        FormCard(
+                            title = "تاریخ شمسی",
+                            icon = "▦",
+                            value = date,
+                            onValueChange = {
+                                date = normalizeNumber(it)
+                                    .filter { c ->
+                                        c.isDigit() || c == '/'
+                                    }
+                            },
+                            placeholder = "۱۴۰۵/۱۰/۰۲",
+                            keyboardType = KeyboardType.Text
+                        )
+
+                        // حساب مربوطه
+
+                        CompositionLocalProvider(
+                            LocalLayoutDirection provides LayoutDirection.Rtl
+                        ) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color.White
+                                ),
+                                elevation = CardDefaults.cardElevation(3.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    horizontalAlignment = Alignment.End
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.Start,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            "حساب مربوطه",
+                                            modifier = Modifier.weight(1f),
+                                            color = Color(0xFF124477),
+                                            fontSize = 17.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            textAlign = TextAlign.Start,
+                                            style = TextStyle(
+                                                textDirection = TextDirection.Rtl
+                                            )
+                                        )
+
+                                        Spacer(Modifier.width(9.dp))
+
+                                        Text("▤", fontSize = 23.sp)
+                                    }
+
+                                    Spacer(Modifier.height(10.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        listOf(
+                                            Triple("دلار", "$", "دلار"),
+                                            Triple("بانکی", "▣", "بانکی"),
+                                            Triple("نقدی", "▣", "نقدی")
+                                        ).forEach { option ->
+
+                                            val selected = account == option.third
+
+                                            Box(
+                                                Modifier
+                                                    .weight(1f)
+                                                    .height(54.dp)
+                                                    .clip(RoundedCornerShape(16.dp))
+                                                    .background(
+                                                        if (selected) Color(0xFFD9EBFF)
+                                                        else Color(0xFFF5F7FC)
+                                                    )
+                                                    .border(
+                                                        if (selected) 2.dp else 1.dp,
+                                                        if (selected) Blue else BorderColor,
+                                                        RoundedCornerShape(16.dp)
+                                                    )
+                                                    .clickable {
+                                                        account = option.third
+                                                    },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                                ) {
+                                                    Text(
+                                                        option.first,
+                                                        fontSize = 15.sp,
+                                                        color = TextPrimary,
+                                                        fontWeight = FontWeight.Bold,
+                                                        textAlign = TextAlign.Start,
+                                                        style = TextStyle(
+                                                            textDirection = TextDirection.Rtl
+                                                        )
+                                                    )
+
+                                                    Text(
+                                                        option.second,
+                                                        fontSize = 20.sp,
+                                                        color = Blue
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (type == "درآمد") {
+                            FormCard(
+                                title = "منبع درآمد",
+                                icon = "💵",
+                                value = incomeSource,
+                                onValueChange = { incomeSource = it },
+                                placeholder = "مثال: حقوق، فروش، سود و ..."
                             )
                         }
-                    }
-                }
-            }
-        }
-    }
-}
-                            if (type == "درآمد") {
-                                FormCard(
-                                    title = "منبع درآمد",
-                                    icon = "💵",
-                                    value = incomeSource,
-                                    onValueChange = { incomeSource = it },
-                                    placeholder = "مثال: حقوق، فروش، سود و ..."
-                                )
-                            }
 
-                            if (type == "هزینه") {
-
-                                FormCard(
-                                    title = "محل هزینه",
-                                    icon = "📍",
-                                    value = place,
-                                    onValueChange = { place = it },
-                                    placeholder = "مثال: فروشگاه، رستوران و ..."
-                                )
-
-                                FormCard(
-                                    title = "علت هزینه",
-                                    icon = "▤",
-                                    value = reason,
-                                    onValueChange = { reason = it },
-                                    placeholder = "مثال: خرید مواد غذایی، قبض برق ..."
-                                )
-                            }
+                        if (type == "هزینه") {
 
                             FormCard(
-                                title = "توضیحات (اختیاری)",
-                                icon = "💬",
-                                value = description,
-                                onValueChange = { description = it },
-                                placeholder = "توضیحات بیشتر ...",
-                                multiline = true
+                                title = "محل هزینه",
+                                icon = "📍",
+                                value = place,
+                                onValueChange = { place = it },
+                                placeholder = "مثال: فروشگاه، رستوران و ..."
                             )
 
                             FormCard(
-                                title = "نرخ دلار (اختیاری)",
-                                icon = "$",
-                                value = dollarRate,
-                                onValueChange = {
-                                    dollarRate = normalizeNumber(it)
-                                        .filter { c ->
-                                            c.isDigit() || c == '.'
-                                        }
-                                },
-                                placeholder = "نرخ دلار را وارد کنید",
-                                keyboardType = KeyboardType.Number
+                                title = "علت هزینه",
+                                icon = "▤",
+                                value = reason,
+                                onValueChange = { reason = it },
+                                placeholder = "مثال: خرید مواد غذایی، قبض برق ..."
                             )
+                        }
 
-                            if (message.isNotBlank()) {
-                                Text(
-                                    message,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    textAlign = TextAlign.End,
-                                    color = if (message == SUCCESS_MESSAGE)
-                                        IncomeGreen else ExpenseRed,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp
-                                )
-                            }
+                        FormCard(
+                            title = "توضیحات (اختیاری)",
+                            icon = "💬",
+                            value = description,
+                            onValueChange = { description = it },
+                            placeholder = "توضیحات بیشتر ...",
+                            multiline = true
+                        )
+
+                        FormCard(
+                            title = "نرخ دلار (اختیاری)",
+                            icon = "$",
+                            value = dollarRate,
+                            onValueChange = {
+                                dollarRate = normalizeNumber(it)
+                                    .filter { c ->
+                                        c.isDigit() || c == '.'
+                                    }
+                            },
+                            placeholder = "نرخ دلار را وارد کنید",
+                            keyboardType = KeyboardType.Number
+                        )
+
+                        if (message.isNotBlank()) {
+                            Text(
+                                message,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.End,
+                                color = if (message == SUCCESS_MESSAGE)
+                                    IncomeGreen else ExpenseRed,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            )
                         }
                     }
 
@@ -1687,66 +1674,38 @@ CompositionLocalProvider(
                     }
                 }
             }
-            // =================================
-// دکمه شناور ثبت تراکنش
-// ====================================
+        } // پایان Column اصلی
 
-if (page == "خانه") {
+        // ====================================
+        // دکمه شناور ثبت تراکنش
+        // ====================================
 
-    Button(
-        onClick = registerTransaction,
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .fillMaxWidth()
-            .padding(
-                horizontal = 16.dp,
-                vertical = 12.dp
-            )
-            .height(56.dp),
-        shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Blue,
-            contentColor = Color.White
-        ),
-        elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 10.dp,
-            pressedElevation = 3.dp
-        )
-    ) {
-        Text(
-            text = "ثبت تراکنش   ✓",
-            fontSize = 19.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
-    }
-}                Surface
-         
-modifier = Modifier.fillMaxWidth(),
-                    color = PageBg,
-                    shadowElevation = 8.dp
-                ) {
-                    Button(
-                        onClick = registerTransaction,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = 13.dp,
-                                vertical = 9.dp
-                            )
-                            .height(54.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Blue,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(
-                            "ثبت تراکنش   ✓",
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    }
-                }
+        if (page == "خانه") {
+            Button(
+                onClick = registerTransaction,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = 16.dp,
+                        vertical = 12.dp
+                    )
+                    .height(56.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Blue,
+                    contentColor = Color.White
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 10.dp,
+                    pressedElevation = 3.dp
+                )
+            ) {
+                Text(
+                    text = "ثبت تراکنش   ✓",
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
             }
         }
 
