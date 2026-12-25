@@ -385,82 +385,98 @@ private fun FormCard(
     leadingText: String = "",
     multiline: Boolean = false
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(3.dp)
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl
     ) {
-        Column(
-            Modifier.padding(11.dp)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            ),
+            elevation = CardDefaults.cardElevation(3.dp)
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
+            Column(
+                Modifier.padding(11.dp)
             ) {
-                Text(
-                    title,
-                    modifier = Modifier.weight(1f),
-                    color = Color(0xFF124477),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.End
-                )
-
-                Spacer(Modifier.width(9.dp))
-
-                Text(icon, fontSize = 23.sp)
-            }
-
-            Spacer(Modifier.height(9.dp))
-
-            OutlinedTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = if (multiline) 85.dp else 57.dp),
-                textStyle = rtlTextStyle.copy(fontSize = 15.sp),
-                placeholder = {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        placeholder,
-                        color = TextMuted,
-                        fontSize = 14.sp,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.End
-                    )
-                },
-                trailingIcon = if (leadingText.isNotBlank()) {
-                    {
-                        Text(
-                            leadingText,
-                            color = Color(0xFF124477),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(end = 9.dp)
+                        title,
+                        modifier = Modifier.weight(1f),
+                        color = Color(0xFF124477),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.End,
+                        style = TextStyle(
+                            textDirection = TextDirection.Rtl
                         )
-                    }
-                } else null,
-                shape = RoundedCornerShape(18.dp),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = keyboardType
-                ),
-                singleLine = !multiline,
-                minLines = if (multiline) 2 else 1,
-                maxLines = if (multiline) 4 else 1,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary,
-                    focusedBorderColor = Color(0xFF8BB9E9),
-                    unfocusedBorderColor = Color(0xFFB8C8DB),
-                    focusedContainerColor = Color(0xFFF1F6FF),
-                    unfocusedContainerColor = Color(0xFFF3F7FD),
-                    cursorColor = Blue
+                    )
+
+                    Spacer(Modifier.width(9.dp))
+
+                    Text(icon, fontSize = 23.sp)
+                }
+
+                Spacer(Modifier.height(9.dp))
+
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(
+                            min = if (multiline) 85.dp else 57.dp
+                        ),
+                    textStyle = TextStyle(
+                        textAlign = TextAlign.End,
+                        textDirection = TextDirection.Rtl,
+                        fontSize = 15.sp,
+                        color = TextPrimary
+                    ),
+                    placeholder = {
+                        Text(
+                            placeholder,
+                            modifier = Modifier.fillMaxWidth(),
+                            color = TextMuted,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.End,
+                            style = TextStyle(
+                                textDirection = TextDirection.Rtl
+                            )
+                        )
+                    },
+                    trailingIcon = if (leadingText.isNotBlank()) {
+                        {
+                            Text(
+                                leadingText,
+                                color = Color(0xFF124477),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(end = 9.dp)
+                            )
+                        }
+                    } else null,
+                    shape = RoundedCornerShape(18.dp),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = keyboardType
+                    ),
+                    singleLine = !multiline,
+                    minLines = if (multiline) 2 else 1,
+                    maxLines = if (multiline) 4 else 1,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary,
+                        focusedBorderColor = Color(0xFF8BB9E9),
+                        unfocusedBorderColor = Color(0xFFB8C8DB),
+                        focusedContainerColor = Color(0xFFF1F6FF),
+                        unfocusedContainerColor = Color(0xFFF3F7FD),
+                        cursorColor = Blue
+                    )
                 )
-            )
+            }
         }
     }
 }
@@ -954,87 +970,91 @@ fun HesabBanScreen() {
                             )
 
                             // حساب مربوطه
+CompositionLocalProvider(
+    LocalLayoutDirection provides LayoutDirection.Rtl
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+        elevation = CardDefaults.cardElevation(3.dp)
+    ) {
+        Column(Modifier.padding(12.dp)) {
 
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(20.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = Color.White
-                                ),
-                                elevation = CardDefaults.cardElevation(3.dp)
-                            ) {
-                                Column(Modifier.padding(12.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "حساب مربوطه",
+                    color = Color(0xFF124477),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.End
+                )
+                Spacer(Modifier.width(9.dp))
+                Text("▤", fontSize = 23.sp)
+            }
 
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.End,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            "حساب مربوطه",
-                                            color = Color(0xFF124477),
-                                            fontSize = 17.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            textAlign = TextAlign.End
-                                        )
-                                        Spacer(Modifier.width(9.dp))
-                                        Text("▤", fontSize = 23.sp)
-                                    }
+            Spacer(Modifier.height(10.dp))
 
-                                    Spacer(Modifier.height(10.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                listOf(
+                    Triple("دلار", "$", "دلار"),
+                    Triple("بانکی", "▣", "بانکی"),
+                    Triple("نقدی", "▣", "نقدی")
+                ).forEach { option ->
 
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
-                                    ) {
-                                        listOf(
-                                            Triple("دلار", "$", "دلار"),
-                                            Triple("بانکی", "▣", "بانکی"),
-                                            Triple("نقدی", "▣", "نقدی")
-                                        ).forEach { option ->
+                    val selected = account == option.third
 
-                                            val selected = account == option.third
-
-                                            Box(
-                                                Modifier
-                                                    .weight(1f)
-                                                    .height(54.dp)
-                                                    .clip(RoundedCornerShape(16.dp))
-                                                    .background(
-                                                        if (selected) Color(0xFFD9EBFF)
-                                                        else Color(0xFFF5F7FC)
-                                                    )
-                                                    .border(
-                                                        if (selected) 2.dp else 1.dp,
-                                                        if (selected) Blue else BorderColor,
-                                                        RoundedCornerShape(16.dp)
-                                                    )
-                                                    .clickable {
-                                                        account = option.third
-                                                    },
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                                                ) {
-                                                    Text(
-                                                        option.first,
-                                                        fontSize = 15.sp,
-                                                        color = TextPrimary,
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                    Text(
-                                                        option.second,
-                                                        fontSize = 20.sp,
-                                                        color = Blue
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(54.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                if (selected) Color(0xFFD9EBFF)
+                                else Color(0xFFF5F7FC)
+                            )
+                            .border(
+                                if (selected) 2.dp else 1.dp,
+                                if (selected) Blue else BorderColor,
+                                RoundedCornerShape(16.dp)
+                            )
+                            .clickable {
+                                account = option.third
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Text(
+                                option.first,
+                                fontSize = 15.sp,
+                                color = TextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.End
+                            )
+                            Text(
+                                option.second,
+                                fontSize = 20.sp,
+                                color = Blue
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
                             if (type == "درآمد") {
                                 FormCard(
