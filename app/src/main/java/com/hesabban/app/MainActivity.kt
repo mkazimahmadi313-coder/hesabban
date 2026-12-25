@@ -1,4 +1,3 @@
-
 package com.hesabban.app
 
 import android.os.Bundle
@@ -24,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -390,9 +390,11 @@ private fun FormCard(
             ) {
                 Text(
                     title,
+                    modifier = Modifier.weight(1f),
                     color = Color(0xFF124477),
                     fontSize = 17.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.End
                 )
 
                 Spacer(Modifier.width(9.dp))
@@ -411,11 +413,17 @@ private fun FormCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = if (multiline) 85.dp else 57.dp),
+                textStyle = TextStyle(
+                    textAlign = TextAlign.End,
+                    fontSize = 15.sp
+                ),
                 placeholder = {
                     Text(
                         placeholder,
                         color = TextMuted,
-                        fontSize = 14.sp
+                        fontSize = 14.sp,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
                     )
                 },
                 trailingIcon = if (leadingText.isNotBlank()) {
@@ -524,7 +532,9 @@ private fun SectionTitle(
             title,
             color = Blue,
             fontSize = 21.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.End,
+            modifier = Modifier.fillMaxWidth()
         )
 
         if (subtitle.isNotBlank()) {
@@ -532,7 +542,9 @@ private fun SectionTitle(
             Text(
                 subtitle,
                 color = TextMuted,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -543,12 +555,16 @@ private fun CardHeading(
     title: String,
     subtitle: String = ""
 ) {
-    Column {
+    Column(
+        Modifier.fillMaxWidth()
+    ) {
         Text(
             title,
             color = Blue,
             fontSize = 17.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.End,
+            modifier = Modifier.fillMaxWidth()
         )
 
         if (subtitle.isNotBlank()) {
@@ -556,7 +572,9 @@ private fun CardHeading(
             Text(
                 subtitle,
                 color = TextMuted,
-                fontSize = 11.sp
+                fontSize = 11.sp,
+                textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -744,12 +762,12 @@ fun HesabBanScreen() {
 
         Column(Modifier.fillMaxSize()) {
 
-            // سربرگ
+            // سربرگ: انتقال محتوا به پایین به اندازه ۲۵dp
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(70.dp)
+                    .height(95.dp)
                     .background(
                         Blue,
                         RoundedCornerShape(
@@ -757,6 +775,7 @@ fun HesabBanScreen() {
                             bottomEnd = 18.dp
                         )
                     )
+                    .padding(top = 25.dp)
                     .padding(horizontal = 17.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -797,7 +816,7 @@ fun HesabBanScreen() {
                 Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 13.dp, vertical = 12.dp)
+                    .padding(horizontal = 13.dp, vertical = 8.dp)
             ) {
 
                 when (page) {
@@ -810,21 +829,19 @@ fun HesabBanScreen() {
 
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
 
                             Text(
                                 "تراکنش‌های روزانه خود را ثبت و مدیریت کنید",
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
+                                    .padding(vertical = 3.dp),
                                 color = TextMuted,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             )
-
-                            // انتخاب درآمد و هزینه
 
                             Row(
                                 Modifier.fillMaxWidth(),
@@ -851,8 +868,6 @@ fun HesabBanScreen() {
                                 }
                             }
 
-                            // مبلغ
-
                             FormCard(
                                 title = "مبلغ",
                                 icon = "💰",
@@ -867,8 +882,6 @@ fun HesabBanScreen() {
                                 keyboardType = KeyboardType.Number,
                                 leadingText = "تومان"
                             )
-
-                            // تاریخ
 
                             FormCard(
                                 title = "تاریخ شمسی",
@@ -907,7 +920,8 @@ fun HesabBanScreen() {
                                             "حساب مربوطه",
                                             color = Color(0xFF124477),
                                             fontSize = 17.sp,
-                                            fontWeight = FontWeight.ExtraBold
+                                            fontWeight = FontWeight.ExtraBold,
+                                            textAlign = TextAlign.End
                                         )
                                         Spacer(Modifier.width(9.dp))
                                         Text("▤", fontSize = 23.sp)
@@ -968,8 +982,6 @@ fun HesabBanScreen() {
                                 }
                             }
 
-                            // منبع درآمد
-
                             if (type == "درآمد") {
                                 FormCard(
                                     title = "منبع درآمد",
@@ -979,8 +991,6 @@ fun HesabBanScreen() {
                                     placeholder = "مثال: حقوق، فروش، سود و ..."
                                 )
                             }
-
-                            // محل و علت هزینه
 
                             if (type == "هزینه") {
 
@@ -1001,8 +1011,6 @@ fun HesabBanScreen() {
                                 )
                             }
 
-                            // توضیحات
-
                             FormCard(
                                 title = "توضیحات (اختیاری)",
                                 icon = "💬",
@@ -1011,8 +1019,6 @@ fun HesabBanScreen() {
                                 placeholder = "توضیحات بیشتر ...",
                                 multiline = true
                             )
-
-                            // نرخ دلار
 
                             FormCard(
                                 title = "نرخ دلار (اختیاری)",
@@ -1028,7 +1034,7 @@ fun HesabBanScreen() {
                                 keyboardType = KeyboardType.Number
                             )
 
-                            // ثبت تراکنش
+                            // دکمه ثبت تراکنش
 
                             Button(
                                 onClick = {
@@ -1076,8 +1082,8 @@ fun HesabBanScreen() {
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(66.dp),
-                                shape = RoundedCornerShape(20.dp),
+                                    .height(58.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Blue,
                                     contentColor = Color.White
@@ -1085,7 +1091,7 @@ fun HesabBanScreen() {
                             ) {
                                 Text(
                                     "ثبت تراکنش   ✓",
-                                    fontSize = 21.sp,
+                                    fontSize = 20.sp,
                                     fontWeight = FontWeight.ExtraBold
                                 )
                             }
@@ -1093,6 +1099,8 @@ fun HesabBanScreen() {
                             if (message.isNotBlank()) {
                                 Text(
                                     message,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.End,
                                     color = if (message == SUCCESS_MESSAGE)
                                         IncomeGreen else ExpenseRed,
                                     fontWeight = FontWeight.Bold,
@@ -1126,6 +1134,8 @@ fun HesabBanScreen() {
 
                                 Text(
                                     "انتخاب ماه",
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.End,
                                     color = Blue,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1327,6 +1337,8 @@ fun HesabBanScreen() {
 
                                 Text(
                                     "نوع تراکنش",
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.End,
                                     color = Blue,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1358,6 +1370,7 @@ fun HesabBanScreen() {
                                         keyboardType = KeyboardType.Number
                                     ),
                                     singleLine = true,
+                                    textStyle = TextStyle(textAlign = TextAlign.End),
                                     colors = fieldColors()
                                 )
 
@@ -1375,6 +1388,7 @@ fun HesabBanScreen() {
                                         keyboardType = KeyboardType.Text
                                     ),
                                     singleLine = true,
+                                    textStyle = TextStyle(textAlign = TextAlign.End),
                                     colors = fieldColors()
                                 )
 
@@ -1392,6 +1406,7 @@ fun HesabBanScreen() {
                                         keyboardType = KeyboardType.Text
                                     ),
                                     singleLine = true,
+                                    textStyle = TextStyle(textAlign = TextAlign.End),
                                     colors = fieldColors()
                                 )
 
@@ -2007,6 +2022,7 @@ private fun EditTransactionDialog(
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number
                     ),
+                    textStyle = TextStyle(textAlign = TextAlign.End),
                     singleLine = true,
                     colors = fieldColors()
                 )
@@ -2022,11 +2038,17 @@ private fun EditTransactionDialog(
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text
                     ),
+                    textStyle = TextStyle(textAlign = TextAlign.End),
                     singleLine = true,
                     colors = fieldColors()
                 )
 
-                Text("حساب مربوطه", color = Blue)
+                Text(
+                    "حساب مربوطه",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.End,
+                    color = Blue
+                )
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -2047,6 +2069,7 @@ private fun EditTransactionDialog(
                         onValueChange = { incomeSource = it },
                         label = { Text("منبع درآمد") },
                         modifier = Modifier.fillMaxWidth(),
+                        textStyle = TextStyle(textAlign = TextAlign.End),
                         singleLine = true,
                         colors = fieldColors()
                     )
@@ -2058,6 +2081,7 @@ private fun EditTransactionDialog(
                         onValueChange = { place = it },
                         label = { Text("محل هزینه") },
                         modifier = Modifier.fillMaxWidth(),
+                        textStyle = TextStyle(textAlign = TextAlign.End),
                         singleLine = true,
                         colors = fieldColors()
                     )
@@ -2067,6 +2091,7 @@ private fun EditTransactionDialog(
                         onValueChange = { reason = it },
                         label = { Text("علت هزینه") },
                         modifier = Modifier.fillMaxWidth(),
+                        textStyle = TextStyle(textAlign = TextAlign.End),
                         singleLine = true,
                         colors = fieldColors()
                     )
@@ -2077,6 +2102,7 @@ private fun EditTransactionDialog(
                     onValueChange = { description = it },
                     label = { Text("توضیحات") },
                     modifier = Modifier.fillMaxWidth(),
+                    textStyle = TextStyle(textAlign = TextAlign.End),
                     minLines = 2,
                     maxLines = 2,
                     colors = fieldColors()
@@ -2093,6 +2119,7 @@ private fun EditTransactionDialog(
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number
                     ),
+                    textStyle = TextStyle(textAlign = TextAlign.End),
                     singleLine = true,
                     colors = fieldColors()
                 )
@@ -2203,6 +2230,8 @@ private fun IncomeExpenseChart(
 
         Text(
             "نمودار درآمد و هزینه ماهانه",
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.End,
             color = Blue,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold
@@ -2325,6 +2354,8 @@ private fun AnnualIncomeExpenseChart(
 
         Text(
             "مقایسه درآمد و هزینه در ۱۲ ماه",
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.End,
             color = Blue,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold
