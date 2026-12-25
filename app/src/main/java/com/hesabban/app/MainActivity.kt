@@ -1,3 +1,4 @@
+
 package com.hesabban.app
 
 import android.os.Bundle
@@ -23,12 +24,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -54,6 +58,11 @@ private val BorderColor = Color(0xFFD7E2EF)
 private val CardShape = RoundedCornerShape(19.dp)
 
 private const val SUCCESS_MESSAGE = "تراکنش با موفقیت ذخیره شد"
+
+private val rtlTextStyle = TextStyle(
+    textAlign = TextAlign.End,
+    textDirection = TextDirection.Rtl
+)
 
 data class Transaction(
     val type: String,
@@ -312,21 +321,25 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = Blue,
-                    onPrimary = Color.White,
-                    background = PageBg,
-                    onBackground = TextPrimary,
-                    surface = SurfaceCard,
-                    onSurface = TextPrimary,
-                    surfaceVariant = LightBlue,
-                    onSurfaceVariant = TextMuted,
-                    secondary = IncomeGreen,
-                    error = ExpenseRed
-                )
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Rtl
             ) {
-                HesabBanScreen()
+                MaterialTheme(
+                    colorScheme = lightColorScheme(
+                        primary = Blue,
+                        onPrimary = Color.White,
+                        background = PageBg,
+                        onBackground = TextPrimary,
+                        surface = SurfaceCard,
+                        onSurface = TextPrimary,
+                        surfaceVariant = LightBlue,
+                        onSurfaceVariant = TextMuted,
+                        secondary = IncomeGreen,
+                        error = ExpenseRed
+                    )
+                ) {
+                    HesabBanScreen()
+                }
             }
         }
     }
@@ -399,10 +412,7 @@ private fun FormCard(
 
                 Spacer(Modifier.width(9.dp))
 
-                Text(
-                    icon,
-                    fontSize = 23.sp
-                )
+                Text(icon, fontSize = 23.sp)
             }
 
             Spacer(Modifier.height(9.dp))
@@ -413,10 +423,7 @@ private fun FormCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = if (multiline) 85.dp else 57.dp),
-                textStyle = TextStyle(
-                    textAlign = TextAlign.End,
-                    fontSize = 15.sp
-                ),
+                textStyle = rtlTextStyle.copy(fontSize = 15.sp),
                 placeholder = {
                     Text(
                         placeholder,
@@ -555,9 +562,7 @@ private fun CardHeading(
     title: String,
     subtitle: String = ""
 ) {
-    Column(
-        Modifier.fillMaxWidth()
-    ) {
+    Column(Modifier.fillMaxWidth()) {
         Text(
             title,
             color = Blue,
@@ -692,6 +697,46 @@ fun HesabBanScreen() {
         }
     }
 
+    // تابع ثبت تراکنش؛ دکمه ثابت پایین صفحه از این استفاده می‌کند
+
+    val registerTransaction: () -> Unit = {
+        val number = normalizeNumber(amount).toDoubleOrNull()
+        val cleanDate = normalizeNumber(date)
+
+        if (
+            number == null ||
+            number <= 0 ||
+            !isValidJalaliDate(cleanDate)
+        ) {
+            message = "مبلغ معتبر و تاریخ شمسی صحیح وارد کنید"
+        } else {
+            val item = Transaction(
+                type = type,
+                amount = amount,
+                date = convertOldDate(cleanDate),
+                account = account,
+                place = if (type == "هزینه") place else "",
+                reason = if (type == "هزینه") reason else "",
+                description = description,
+                dollarRate = dollarRate,
+                incomeSource = if (type == "درآمد") incomeSource else ""
+            )
+
+            transactions.add(0, item)
+            saveTransactions(context, transactions)
+
+            amount = ""
+            place = ""
+            reason = ""
+            description = ""
+            dollarRate = ""
+            incomeSource = ""
+            date = todayJalali()
+
+            message = SUCCESS_MESSAGE
+        }
+    }
+
     val currentDate = todayJalali()
     val currentYear = jalaliYear(currentDate) ?: 0
     val currentMonth = jalaliMonth(currentDate) ?: 1
@@ -762,9 +807,9 @@ fun HesabBanScreen() {
 
         Column(Modifier.fillMaxSize()) {
 
-            // سربرگ: انتقال محتوا به پایین به اندازه ۲۵dp
+            // سربرگ با انتقال دقیق محتوا به پایین ۲۵dp
 
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(95.dp)
@@ -775,42 +820,53 @@ fun HesabBanScreen() {
                             bottomEnd = 18.dp
                         )
                     )
-                    .padding(top = 25.dp)
-                    .padding(horizontal = 17.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
             ) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .offset(y = 25.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 17.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
 
-                Text(
-                    "←",
-                    color = Color.White,
-                    fontSize = 31.sp,
-                    modifier = Modifier.clickable {
-                        if (page != "خانه") page = "خانه"
-                        else menuOpen = true
-                    }
-                )
+                    // خانه در سمت راست
 
-                Text(
-                    if (page == "خانه") "مدیریت درآمد و هزینه"
-                    else page,
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f)
-                )
+                    Text(
+                        "⌂",
+                        color = Color.White,
+                        fontSize = 34.sp,
+                        modifier = Modifier.clickable {
+                            page = "خانه"
+                            menuOpen = false
+                        }
+                    )
 
-                Text(
-                    "⌂",
-                    color = Color.White,
-                    fontSize = 34.sp,
-                    modifier = Modifier.clickable {
-                        page = "خانه"
-                        menuOpen = false
-                    }
-                )
+                    Text(
+                        if (page == "خانه") "مدیریت درآمد و هزینه"
+                        else page,
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    // منوی سه خط در سمت چپ
+
+                    Text(
+                        "☰",
+                        color = Color.White,
+                        fontSize = 29.sp,
+                        modifier = Modifier.clickable {
+                            menuOpen = true
+                        }
+                    )
+                }
             }
+
+            // محتوای قابل اسکرول
 
             Column(
                 Modifier
@@ -907,9 +963,7 @@ fun HesabBanScreen() {
                                 ),
                                 elevation = CardDefaults.cardElevation(3.dp)
                             ) {
-                                Column(
-                                    Modifier.padding(12.dp)
-                                ) {
+                                Column(Modifier.padding(12.dp)) {
 
                                     Row(
                                         Modifier.fillMaxWidth(),
@@ -1033,68 +1087,6 @@ fun HesabBanScreen() {
                                 placeholder = "نرخ دلار را وارد کنید",
                                 keyboardType = KeyboardType.Number
                             )
-
-                            // دکمه ثبت تراکنش
-
-                            Button(
-                                onClick = {
-
-                                    val number =
-                                        normalizeNumber(amount).toDoubleOrNull()
-
-                                    val cleanDate = normalizeNumber(date)
-
-                                    if (
-                                        number == null ||
-                                        number <= 0 ||
-                                        !isValidJalaliDate(cleanDate)
-                                    ) {
-                                        message =
-                                            "مبلغ معتبر و تاریخ شمسی صحیح وارد کنید"
-                                    } else {
-
-                                        val item = Transaction(
-                                            type = type,
-                                            amount = amount,
-                                            date = convertOldDate(cleanDate),
-                                            account = account,
-                                            place = if (type == "هزینه") place else "",
-                                            reason = if (type == "هزینه") reason else "",
-                                            description = description,
-                                            dollarRate = dollarRate,
-                                            incomeSource = if (type == "درآمد")
-                                                incomeSource else ""
-                                        )
-
-                                        transactions.add(0, item)
-                                        saveTransactions(context, transactions)
-
-                                        amount = ""
-                                        place = ""
-                                        reason = ""
-                                        description = ""
-                                        dollarRate = ""
-                                        incomeSource = ""
-                                        date = todayJalali()
-
-                                        message = SUCCESS_MESSAGE
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-                                shape = RoundedCornerShape(18.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Blue,
-                                    contentColor = Color.White
-                                )
-                            ) {
-                                Text(
-                                    "ثبت تراکنش   ✓",
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.ExtraBold
-                                )
-                            }
 
                             if (message.isNotBlank()) {
                                 Text(
@@ -1370,7 +1362,7 @@ fun HesabBanScreen() {
                                         keyboardType = KeyboardType.Number
                                     ),
                                     singleLine = true,
-                                    textStyle = TextStyle(textAlign = TextAlign.End),
+                                    textStyle = rtlTextStyle,
                                     colors = fieldColors()
                                 )
 
@@ -1388,7 +1380,7 @@ fun HesabBanScreen() {
                                         keyboardType = KeyboardType.Text
                                     ),
                                     singleLine = true,
-                                    textStyle = TextStyle(textAlign = TextAlign.End),
+                                    textStyle = rtlTextStyle,
                                     colors = fieldColors()
                                 )
 
@@ -1406,7 +1398,7 @@ fun HesabBanScreen() {
                                         keyboardType = KeyboardType.Text
                                     ),
                                     singleLine = true,
-                                    textStyle = TextStyle(textAlign = TextAlign.End),
+                                    textStyle = rtlTextStyle,
                                     colors = fieldColors()
                                 )
 
@@ -1640,6 +1632,40 @@ fun HesabBanScreen() {
                                 )
                             }
                         }
+                    }
+                }
+            }
+
+            // ====================================
+            // دکمه ثابت ثبت تراکنش
+            // ====================================
+
+            if (page == "خانه") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = PageBg,
+                    shadowElevation = 8.dp
+                ) {
+                    Button(
+                        onClick = registerTransaction,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                horizontal = 13.dp,
+                                vertical = 9.dp
+                            )
+                            .height(54.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Blue,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(
+                            "ثبت تراکنش   ✓",
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
                     }
                 }
             }
@@ -1982,201 +2008,205 @@ private fun EditTransactionDialog(
     var incomeSource by remember(item) { mutableStateOf(item.incomeSource) }
     var error by remember(item) { mutableStateOf("") }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = SurfaceCard,
-        titleContentColor = TextPrimary,
-        textContentColor = TextPrimary,
-        title = {
-            Text(
-                if (fixedType == "هزینه") "ویرایش هزینه" else "ویرایش درآمد",
-                color = if (fixedType == "درآمد")
-                    IncomeGreen else ExpenseRed,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 470.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl
+    ) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            containerColor = SurfaceCard,
+            titleContentColor = TextPrimary,
+            textContentColor = TextPrimary,
+            title = {
                 Text(
-                    "نوع تراکنش: $fixedType",
+                    if (fixedType == "هزینه") "ویرایش هزینه" else "ویرایش درآمد",
                     color = if (fixedType == "درآمد")
                         IncomeGreen else ExpenseRed,
                     fontWeight = FontWeight.Bold
                 )
-
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = {
-                        amount = normalizeNumber(it)
-                            .filter { c -> c.isDigit() || c == '.' }
-                    },
-                    label = { Text("مبلغ") },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number
-                    ),
-                    textStyle = TextStyle(textAlign = TextAlign.End),
-                    singleLine = true,
-                    colors = fieldColors()
-                )
-
-                OutlinedTextField(
-                    value = date,
-                    onValueChange = {
-                        date = normalizeNumber(it)
-                            .filter { c -> c.isDigit() || c == '/' }
-                    },
-                    label = { Text("تاریخ شمسی") },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Text
-                    ),
-                    textStyle = TextStyle(textAlign = TextAlign.End),
-                    singleLine = true,
-                    colors = fieldColors()
-                )
-
-                Text(
-                    "حساب مربوطه",
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.End,
-                    color = Blue
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+            },
+            text = {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 470.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    listOf("نقدی", "بانکی", "دلار").forEach {
-                        FilterChip(
-                            selected = account == it,
-                            onClick = { account = it },
-                            label = { Text(it) },
-                            colors = chipColors()
-                        )
-                    }
-                }
 
-                if (fixedType == "درآمد") {
-                    OutlinedTextField(
-                        value = incomeSource,
-                        onValueChange = { incomeSource = it },
-                        label = { Text("منبع درآمد") },
-                        modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(textAlign = TextAlign.End),
-                        singleLine = true,
-                        colors = fieldColors()
-                    )
-                }
-
-                if (fixedType == "هزینه") {
-                    OutlinedTextField(
-                        value = place,
-                        onValueChange = { place = it },
-                        label = { Text("محل هزینه") },
-                        modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(textAlign = TextAlign.End),
-                        singleLine = true,
-                        colors = fieldColors()
-                    )
-
-                    OutlinedTextField(
-                        value = reason,
-                        onValueChange = { reason = it },
-                        label = { Text("علت هزینه") },
-                        modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(textAlign = TextAlign.End),
-                        singleLine = true,
-                        colors = fieldColors()
-                    )
-                }
-
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = { Text("توضیحات") },
-                    modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(textAlign = TextAlign.End),
-                    minLines = 2,
-                    maxLines = 2,
-                    colors = fieldColors()
-                )
-
-                OutlinedTextField(
-                    value = dollarRate,
-                    onValueChange = {
-                        dollarRate = normalizeNumber(it)
-                            .filter { c -> c.isDigit() || c == '.' }
-                    },
-                    label = { Text("نرخ دلار") },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number
-                    ),
-                    textStyle = TextStyle(textAlign = TextAlign.End),
-                    singleLine = true,
-                    colors = fieldColors()
-                )
-
-                if (error.isNotBlank()) {
                     Text(
-                        error,
-                        color = ExpenseRed,
-                        fontSize = 12.sp
+                        "نوع تراکنش: $fixedType",
+                        color = if (fixedType == "درآمد")
+                            IncomeGreen else ExpenseRed,
+                        fontWeight = FontWeight.Bold
                     )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val number = normalizeNumber(amount).toDoubleOrNull()
-                    val cleanDate = normalizeNumber(date)
 
-                    if (
-                        number == null ||
-                        number <= 0 ||
-                        !isValidJalaliDate(cleanDate)
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = {
+                            amount = normalizeNumber(it)
+                                .filter { c -> c.isDigit() || c == '.' }
+                        },
+                        label = { Text("مبلغ") },
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        ),
+                        textStyle = rtlTextStyle,
+                        singleLine = true,
+                        colors = fieldColors()
+                    )
+
+                    OutlinedTextField(
+                        value = date,
+                        onValueChange = {
+                            date = normalizeNumber(it)
+                                .filter { c -> c.isDigit() || c == '/' }
+                        },
+                        label = { Text("تاریخ شمسی") },
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Text
+                        ),
+                        textStyle = rtlTextStyle,
+                        singleLine = true,
+                        colors = fieldColors()
+                    )
+
+                    Text(
+                        "حساب مربوطه",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End,
+                        color = Blue
+                    )
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        error = "مبلغ معتبر و تاریخ شمسی صحیح وارد کنید"
-                    } else {
-                        onSave(
-                            Transaction(
-                                type = fixedType,
-                                amount = amount,
-                                date = convertOldDate(cleanDate),
-                                account = account,
-                                place = if (fixedType == "هزینه") place else "",
-                                reason = if (fixedType == "هزینه") reason else "",
-                                description = description,
-                                dollarRate = dollarRate,
-                                incomeSource = if (fixedType == "درآمد")
-                                    incomeSource else ""
+                        listOf("نقدی", "بانکی", "دلار").forEach {
+                            FilterChip(
+                                selected = account == it,
+                                onClick = { account = it },
+                                label = { Text(it) },
+                                colors = chipColors()
                             )
+                        }
+                    }
+
+                    if (fixedType == "درآمد") {
+                        OutlinedTextField(
+                            value = incomeSource,
+                            onValueChange = { incomeSource = it },
+                            label = { Text("منبع درآمد") },
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = rtlTextStyle,
+                            singleLine = true,
+                            colors = fieldColors()
+                        )
+                    }
+
+                    if (fixedType == "هزینه") {
+                        OutlinedTextField(
+                            value = place,
+                            onValueChange = { place = it },
+                            label = { Text("محل هزینه") },
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = rtlTextStyle,
+                            singleLine = true,
+                            colors = fieldColors()
+                        )
+
+                        OutlinedTextField(
+                            value = reason,
+                            onValueChange = { reason = it },
+                            label = { Text("علت هزینه") },
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = rtlTextStyle,
+                            singleLine = true,
+                            colors = fieldColors()
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        label = { Text("توضیحات") },
+                        modifier = Modifier.fillMaxWidth(),
+                        textStyle = rtlTextStyle,
+                        minLines = 2,
+                        maxLines = 2,
+                        colors = fieldColors()
+                    )
+
+                    OutlinedTextField(
+                        value = dollarRate,
+                        onValueChange = {
+                            dollarRate = normalizeNumber(it)
+                                .filter { c -> c.isDigit() || c == '.' }
+                        },
+                        label = { Text("نرخ دلار") },
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        ),
+                        textStyle = rtlTextStyle,
+                        singleLine = true,
+                        colors = fieldColors()
+                    )
+
+                    if (error.isNotBlank()) {
+                        Text(
+                            error,
+                            color = ExpenseRed,
+                            fontSize = 12.sp
                         )
                     }
                 }
-            ) {
-                Text("ذخیره تغییرات", color = Blue)
-            }
-        },
-        dismissButton = {
-            Row {
-                TextButton(onClick = onDelete) {
-                    Text("حذف", color = ExpenseRed)
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val number = normalizeNumber(amount).toDoubleOrNull()
+                        val cleanDate = normalizeNumber(date)
+
+                        if (
+                            number == null ||
+                            number <= 0 ||
+                            !isValidJalaliDate(cleanDate)
+                        ) {
+                            error = "مبلغ معتبر و تاریخ شمسی صحیح وارد کنید"
+                        } else {
+                            onSave(
+                                Transaction(
+                                    type = fixedType,
+                                    amount = amount,
+                                    date = convertOldDate(cleanDate),
+                                    account = account,
+                                    place = if (fixedType == "هزینه") place else "",
+                                    reason = if (fixedType == "هزینه") reason else "",
+                                    description = description,
+                                    dollarRate = dollarRate,
+                                    incomeSource = if (fixedType == "درآمد")
+                                        incomeSource else ""
+                                )
+                            )
+                        }
+                    }
+                ) {
+                    Text("ذخیره تغییرات", color = Blue)
                 }
-                TextButton(onClick = onDismiss) {
-                    Text("انصراف", color = TextMuted)
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = onDelete) {
+                        Text("حذف", color = ExpenseRed)
+                    }
+                    TextButton(onClick = onDismiss) {
+                        Text("انصراف", color = TextMuted)
+                    }
                 }
             }
-        }
-    )
+        )
+    }
 }
 
 // ========================================
