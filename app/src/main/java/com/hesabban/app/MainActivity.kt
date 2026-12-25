@@ -397,85 +397,99 @@ private fun FormCard(
             elevation = CardDefaults.cardElevation(3.dp)
         ) {
             Column(
-                Modifier.padding(11.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(11.dp),
+                horizontalAlignment = Alignment.End
             ) {
+
+                // عنوان کاملاً راست‌چین
                 Row(
-                    Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        title,
-                        modifier = Modifier.weight(1f),
-                        color = Color(0xFF124477),
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.End,
-                        style = TextStyle(
-                            textDirection = TextDirection.Rtl
-                        )
+                        text = icon,
+                        fontSize = 23.sp
                     )
 
                     Spacer(Modifier.width(9.dp))
 
-                    Text(icon, fontSize = 23.sp)
+                    Text(
+                        text = title,
+                        modifier = Modifier.weight(1f),
+                        color = Color(0xFF124477),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Start,
+                        style = TextStyle(
+                            textDirection = TextDirection.Rtl
+                        )
+                    )
                 }
 
                 Spacer(Modifier.height(9.dp))
 
-                OutlinedTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(
-                            min = if (multiline) 85.dp else 57.dp
+                // کادر ورود اطلاعات با جهت راست به چپ
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides LayoutDirection.Rtl
+                ) {
+                    OutlinedTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(
+                                min = if (multiline) 85.dp else 57.dp
+                            ),
+                        textStyle = TextStyle(
+                            textAlign = TextAlign.Start,
+                            textDirection = TextDirection.Rtl,
+                            fontSize = 15.sp,
+                            color = TextPrimary
                         ),
-                    textStyle = TextStyle(
-                        textAlign = TextAlign.End,
-                        textDirection = TextDirection.Rtl,
-                        fontSize = 15.sp,
-                        color = TextPrimary
-                    ),
-                    placeholder = {
-                        Text(
-                            placeholder,
-                            modifier = Modifier.fillMaxWidth(),
-                            color = TextMuted,
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.End,
-                            style = TextStyle(
-                                textDirection = TextDirection.Rtl
-                            )
-                        )
-                    },
-                    trailingIcon = if (leadingText.isNotBlank()) {
-                        {
+                        placeholder = {
                             Text(
-                                leadingText,
-                                color = Color(0xFF124477),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(end = 9.dp)
+                                text = placeholder,
+                                modifier = Modifier.fillMaxWidth(),
+                                color = TextMuted,
+                                fontSize = 14.sp,
+                                textAlign = TextAlign.Start,
+                                style = TextStyle(
+                                    textDirection = TextDirection.Rtl
+                                )
                             )
-                        }
-                    } else null,
-                    shape = RoundedCornerShape(18.dp),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = keyboardType
-                    ),
-                    singleLine = !multiline,
-                    minLines = if (multiline) 2 else 1,
-                    maxLines = if (multiline) 4 else 1,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                        focusedBorderColor = Color(0xFF8BB9E9),
-                        unfocusedBorderColor = Color(0xFFB8C8DB),
-                        focusedContainerColor = Color(0xFFF1F6FF),
-                        unfocusedContainerColor = Color(0xFFF3F7FD),
-                        cursorColor = Blue
+                        },
+                        trailingIcon = if (leadingText.isNotBlank()) {
+                            {
+                                Text(
+                                    text = leadingText,
+                                    color = Color(0xFF124477),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(start = 9.dp)
+                                )
+                            }
+                        } else null,
+                        shape = RoundedCornerShape(18.dp),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = keyboardType
+                        ),
+                        singleLine = !multiline,
+                        minLines = if (multiline) 2 else 1,
+                        maxLines = if (multiline) 4 else 1,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedBorderColor = Color(0xFF8BB9E9),
+                            unfocusedBorderColor = Color(0xFFB8C8DB),
+                            focusedContainerColor = Color(0xFFF1F6FF),
+                            unfocusedContainerColor = Color(0xFFF3F7FD),
+                            cursorColor = Blue
+                        )
                     )
-                )
+                }
             }
         }
     }
