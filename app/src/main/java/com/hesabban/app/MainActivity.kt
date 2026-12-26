@@ -2101,11 +2101,13 @@ private fun EditTransactionDialog(
                 ) {
 
                     Text(
-                        "نوع تراکنش: $fixedType",
-                        color = if (fixedType == "درآمد")
-                            IncomeGreen else ExpenseRed,
-                        fontWeight = FontWeight.Bold
-                    )
+    "نوع تراکنش: $fixedType",
+    modifier = Modifier.fillMaxWidth(),
+    textAlign = TextAlign.Right,
+    color = if (fixedType == "درآمد")
+        IncomeGreen else ExpenseRed,
+    fontWeight = FontWeight.Bold
+)
 
                     OutlinedTextField(
                         value = amount,
