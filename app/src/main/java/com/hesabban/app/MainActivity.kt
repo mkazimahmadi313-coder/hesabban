@@ -1377,12 +1377,15 @@ Text(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.CenterEnd
         ) {
+                    Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.CenterEnd
+        ) {
             Text(
                 text = "نوع تراکنش",
-                modifier = Modifier.fillMaxWidth(),
                 color = Blue,
                 fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.End
+                textAlign = TextAlign.Right
             )
         }
 
