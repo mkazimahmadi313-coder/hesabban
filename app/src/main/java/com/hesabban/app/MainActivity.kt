@@ -964,7 +964,6 @@ Row(
                             },
                             placeholder = "مثال: 1,000,000",
                             keyboardType = KeyboardType.Number,
-                            leadingText = "تومان"
                         )
 
                         FormCard(
