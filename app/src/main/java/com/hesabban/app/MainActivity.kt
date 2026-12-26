@@ -1151,8 +1151,8 @@ Button(
     modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 4.dp)
-        .height(80.dp),
-    shape = RoundedCornerShape(18.dp),
+        .height(55.dp),
+    shape = RoundedCornerShape(40.dp),
     colors = ButtonDefaults.buttonColors(
         containerColor = Blue,
         contentColor = Color.White
