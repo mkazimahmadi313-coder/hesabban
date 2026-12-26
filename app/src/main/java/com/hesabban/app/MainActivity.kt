@@ -1378,12 +1378,12 @@ Text(
             contentAlignment = Alignment.CenterEnd
         ) {
             Text(
-                "نوع تراکنش",
-                color = Blue,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Right
-            )
-        }
+    text = "نوع تراکنش",
+    modifier = Modifier.fillMaxWidth(),
+    color = Blue,
+    fontWeight = FontWeight.Bold,
+    textAlign = TextAlign.End
+)
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(5.dp)
