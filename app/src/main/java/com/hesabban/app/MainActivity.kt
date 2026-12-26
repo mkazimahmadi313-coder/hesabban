@@ -927,31 +927,30 @@ fun HesabBanScreen() {
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
+Row(
+    Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(10.dp)
+) {
+    TypeChoiceChip(
+        title = "هزینه",
+        icon = "↓",
+        selected = type == "هزینه",
+        color = ExpenseRed,
+        modifier = Modifier.weight(1f)
+    ) {
+        type = "هزینه"
+    }
 
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            TypeChoiceChip(
-                                title = "هزینه",
-                                icon = "↑",
-                                selected = type == "هزینه",
-                                color = ExpenseRed,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                type = "هزینه"
-                            }
-
-                            TypeChoiceChip(
-                                title = "درآمد",
-                                icon = "↓",
-                                selected = type == "درآمد",
-                                color = IncomeGreen,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                type = "درآمد"
-                            }
-                        }
+    TypeChoiceChip(
+        title = "درآمد",
+        icon = "↑",
+        selected = type == "درآمد",
+        color = IncomeGreen,
+        modifier = Modifier.weight(1f)
+    ) {
+        type = "درآمد"
+    }
+}
 
                         FormCard(
                             title = "مبلغ",
