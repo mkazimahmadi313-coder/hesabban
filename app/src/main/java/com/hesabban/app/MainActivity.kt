@@ -904,10 +904,7 @@ fun HesabBanScreen() {
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 13.dp, vertical = 8.dp)
-                    .padding(
-                        bottom = if (page == "خانه") 85.dp else 8.dp
-                    )
-            ) {
+                    .padding(bottom = 8.dp)
 
                 when (page) {
 
