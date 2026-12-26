@@ -2320,23 +2320,24 @@ private fun IncomeExpenseChart(
     val maxValue = maxOf(income, expense, 1.0)
 
     Column(
-        Modifier
-            .fillMaxWidth()
-            .background(LightBlue, RoundedCornerShape(15.dp))
-            .border(1.dp, BorderColor, RoundedCornerShape(15.dp))
-            .padding(12.dp)
-    ) {
+    modifier = Modifier
+        .fillMaxWidth()
+        .background(LightBlue, RoundedCornerShape(15.dp))
+        .border(1.dp, BorderColor, RoundedCornerShape(15.dp))
+        .padding(12.dp),
+    horizontalAlignment = Alignment.End
+) {
 
-        Text(
-            "نمودار درآمد و هزینه ماهانه",
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.End,
-            color = Blue,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
-        )
+    Text(
+        "نمودار درآمد و هزینه ماهانه",
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Right,
+        color = Blue,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Bold
+    )
 
-        Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(8.dp))
 
         Row(
             Modifier.fillMaxWidth(),
