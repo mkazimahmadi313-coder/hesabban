@@ -904,7 +904,7 @@ Column(
         .weight(1f)
         .verticalScroll(rememberScrollState())
         .padding(horizontal = 13.dp, vertical = 8.dp)
-        .padding(bottom = 8.dp)
+        .padding(bottom = 50.dp)
 ) {
     
 when (page) {
