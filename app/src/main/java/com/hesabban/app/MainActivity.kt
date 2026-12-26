@@ -2449,15 +2449,19 @@ private fun AnnualIncomeExpenseChart(
             .padding(10.dp)
     ) {
 
-        Text(
-    "مقایسه درآمد و هزینه در ۱۲ ماه",
-    modifier = Modifier.fillMaxWidth(),
-    textAlign = TextAlign.End,
-    color = Blue,
-    fontSize = 14.sp,
-    fontWeight = FontWeight.Bold,
-    style = TextStyle(textDirection = TextDirection.Rtl)
-)
+   CompositionLocalProvider(
+    LocalLayoutDirection provides LayoutDirection.Ltr
+) {
+    Text(
+        text = "مقایسه درآمد و هزینه در ۱۲ ماه",
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Right,
+        color = Blue,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Bold,
+        style = TextStyle(textDirection = TextDirection.Rtl)
+    )
+   }
 
         Spacer(Modifier.height(10.dp))
 
