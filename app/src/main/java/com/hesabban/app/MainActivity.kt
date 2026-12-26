@@ -2452,13 +2452,14 @@ private fun AnnualIncomeExpenseChart(
     ) {
 
         Text(
-            "مقایسه درآمد و هزینه در ۱۲ ماه",
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.End,
-            color = Blue,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
-        )
+    "مقایسه درآمد و هزینه در ۱۲ ماه",
+    modifier = Modifier.fillMaxWidth(),
+    textAlign = TextAlign.End,
+    color = Blue,
+    fontSize = 14.sp,
+    fontWeight = FontWeight.Bold,
+    style = TextStyle(textDirection = TextDirection.Rtl)
+)
 
         Spacer(Modifier.height(10.dp))
 
