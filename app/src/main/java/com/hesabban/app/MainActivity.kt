@@ -1361,106 +1361,105 @@ Text(
 
                         Spacer(Modifier.height(8.dp))
 
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = CardShape,
-                            colors = CardDefaults.cardColors(
-                                containerColor = SurfaceCard
-                            )
-                        )
-
-                        Box(
+                Card(
     modifier = Modifier.fillMaxWidth(),
-    contentAlignment = Alignment.CenterEnd
-) {
-    Text(
-        "نوع تراکنش",
-        color = Blue,
-        fontWeight = FontWeight.Bold,
-        textAlign = TextAlign.Right
+    shape = CardShape,
+    colors = CardDefaults.cardColors(
+        containerColor = SurfaceCard
     )
-                        }
+) {
+    Column(
+        Modifier.padding(11.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
 
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    listOf("همه", "درآمد", "هزینه").forEach {
-                                        FilterChip(
-                                            selected = searchType == it,
-                                            onClick = { searchType = it },
-                                            label = { Text(it) },
-                                            colors = chipColors()
-                                        )
-                                    }
-                                }
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            Text(
+                "نوع تراکنش",
+                color = Blue,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Right
+            )
+        }
 
-                                OutlinedTextField(
-                                    value = searchAmount,
-                                    onValueChange = {
-                                        searchAmount = normalizeNumber(it)
-                                            .filter { c ->
-                                                c.isDigit() || c == '.'
-                                            }
-                                    },
-                                    label = { Text("جستجو بر اساس مبلغ") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number
-                                    ),
-                                    singleLine = true,
-                                    textStyle = rtlTextStyle,
-                                    colors = fieldColors()
-                                )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            listOf("همه", "درآمد", "هزینه").forEach {
+                FilterChip(
+                    selected = searchType == it,
+                    onClick = { searchType = it },
+                    label = { Text(it) },
+                    colors = chipColors()
+                )
+            }
+        }
 
-                                OutlinedTextField(
-                                    value = startDate,
-                                    onValueChange = {
-                                        startDate = normalizeNumber(it)
-                                            .filter { c ->
-                                                c.isDigit() || c == '/'
-                                            }
-                                    },
-                                    label = { Text("از تاریخ شمسی") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Text
-                                    ),
-                                    singleLine = true,
-                                    textStyle = rtlTextStyle,
-                                    colors = fieldColors()
-                                )
+        OutlinedTextField(
+            value = searchAmount,
+            onValueChange = {
+                searchAmount = normalizeNumber(it)
+                    .filter { c -> c.isDigit() || c == '.' }
+            },
+            label = { Text("جستجو بر اساس مبلغ") },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number
+            ),
+            singleLine = true,
+            textStyle = rtlTextStyle,
+            colors = fieldColors()
+        )
 
-                                OutlinedTextField(
-                                    value = endDate,
-                                    onValueChange = {
-                                        endDate = normalizeNumber(it)
-                                            .filter { c ->
-                                                c.isDigit() || c == '/'
-                                            }
-                                    },
-                                    label = { Text("تا تاریخ شمسی") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Text
-                                    ),
-                                    singleLine = true,
-                                    textStyle = rtlTextStyle,
-                                    colors = fieldColors()
-                                )
+        OutlinedTextField(
+            value = startDate,
+            onValueChange = {
+                startDate = normalizeNumber(it)
+                    .filter { c -> c.isDigit() || c == '/' }
+            },
+            label = { Text("از تاریخ شمسی") },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Text
+            ),
+            singleLine = true,
+            textStyle = rtlTextStyle,
+            colors = fieldColors()
+        )
 
-                                TextButton(
-                                    onClick = {
-                                        searchType = "همه"
-                                        searchAmount = ""
-                                        startDate = ""
-                                        endDate = ""
-                                    }
-                                ) {
-                                    Text("پاک کردن فیلترها")
-                                }
-                            }
-                        }
+        OutlinedTextField(
+            value = endDate,
+            onValueChange = {
+                endDate = normalizeNumber(it)
+                    .filter { c -> c.isDigit() || c == '/' }
+            },
+            label = { Text("تا تاریخ شمسی") },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Text
+            ),
+            singleLine = true,
+            textStyle = rtlTextStyle,
+            colors = fieldColors()
+        )
 
+        TextButton(
+            onClick = {
+                searchType = "همه"
+                searchAmount = ""
+                startDate = ""
+                endDate = ""
+            }
+        ) {
+            Text("پاک کردن فیلترها")
+        }
+    }
+                }
+                
+                
                         Spacer(Modifier.height(9.dp))
 
                         Text(
