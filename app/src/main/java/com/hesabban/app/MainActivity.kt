@@ -907,7 +907,7 @@ Column(
         .padding(bottom = 8.dp)
 ) {
     
-when (page) {Spacer(Modifier.height(80.dp))
+when (page) {
     
                     // ====================================
                     // خانه و ثبت تراکنش
