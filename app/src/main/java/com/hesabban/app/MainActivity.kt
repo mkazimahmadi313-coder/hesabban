@@ -1144,14 +1144,14 @@ Row(
     )
 }
 
-Spacer(Modifier.height(80.dp))
+Spacer(Modifier.height(12.dp))
 
 Button(
     onClick = registerTransaction,
     modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 4.dp)
-        .height(56.dp),
+        .height(80.dp),
     shape = RoundedCornerShape(18.dp),
     colors = ButtonDefaults.buttonColors(
         containerColor = Blue,
