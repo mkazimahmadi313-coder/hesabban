@@ -1378,16 +1378,18 @@ Text(
             contentAlignment = Alignment.CenterEnd
         ) {
             Text(
-    text = "نوع تراکنش",
-    modifier = Modifier.fillMaxWidth(),
-    color = Blue,
-    fontWeight = FontWeight.Bold,
-    textAlign = TextAlign.End
-)
+                text = "نوع تراکنش",
+                modifier = Modifier.fillMaxWidth(),
+                color = Blue,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.End
+            )
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
+        
             listOf("همه", "درآمد", "هزینه").forEach {
                 FilterChip(
                     selected = searchType == it,
