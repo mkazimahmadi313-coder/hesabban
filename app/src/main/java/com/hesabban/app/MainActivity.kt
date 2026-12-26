@@ -1130,19 +1130,19 @@ Row(
                             keyboardType = KeyboardType.Number
                         )
 
+
                         if (message.isNotBlank()) {
-                            Text(
-                                message,
-                                modifier = Modifier.fillMaxWidth(),
-                                textAlign = TextAlign.End,
-                                color = if (message == SUCCESS_MESSAGE)
-                                    IncomeGreen else ExpenseRed,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp
-                            )
-                        }
-                    }
-    Spacer(Modifier.height(12.dp))
+    Text(
+        message,
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.End,
+        color = if (message == SUCCESS_MESSAGE) IncomeGreen else ExpenseRed,
+        fontWeight = FontWeight.Bold,
+        fontSize = 13.sp
+    )
+}
+
+Spacer(Modifier.height(12.dp))
 
 Button(
     onClick = registerTransaction,
