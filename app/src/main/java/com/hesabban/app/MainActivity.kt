@@ -1144,7 +1144,7 @@ Row(
     )
 }
 
-Spacer(Modifier.height(12.dp))
+Spacer(Modifier.height(25.dp))
 
 Button(
     onClick = registerTransaction,
@@ -1170,7 +1170,6 @@ Button(
 }
 }
                     
-                Spacer(Modifier.height(80.dp))
                 
                     // ====================================
                     // گزارش کلی
