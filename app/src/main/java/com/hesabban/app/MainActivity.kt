@@ -1170,14 +1170,12 @@ fun HesabBanScreen() {
                             )
                         ) {
                             Column(Modifier.padding(11.dp)) {
-
-  Text(
+Text(
     "انتخاب ماه",
     modifier = Modifier.fillMaxWidth(),
-    textAlign = TextAlign.End,
+    textAlign = TextAlign.Right,
     color = Blue,
-    fontWeight = FontWeight.Bold,
-    style = TextStyle(textDirection = TextDirection.Rtl)
+    fontWeight = FontWeight.Bold
 )
 
                                 Spacer(Modifier.height(6.dp))
