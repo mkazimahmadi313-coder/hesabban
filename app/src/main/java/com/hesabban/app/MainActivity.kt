@@ -1351,6 +1351,7 @@ Text(
                         }
                     }
 
+                    
                     // ====================================
                     // جستجو
                     // ====================================
@@ -1361,110 +1362,102 @@ Text(
 
                         Spacer(Modifier.height(8.dp))
 
-                Card(
-    modifier = Modifier.fillMaxWidth(),
-    shape = CardShape,
-    colors = CardDefaults.cardColors(
-        containerColor = SurfaceCard
-    )
-) {
-    Column(
-        Modifier.padding(11.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = CardShape,
+                            colors = CardDefaults.cardColors(
+                                containerColor = SurfaceCard
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(11.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
 
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.CenterEnd
-        ) {
-                    Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.CenterEnd
-        ) {
-            Text(
-                text = "نوع تراکنش",
-                color = Blue,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Right
-            )
-        }
+                                Text(
+                                    text = "نوع تراکنش",
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = Blue,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Right
+                                )
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-        
-            listOf("همه", "درآمد", "هزینه").forEach {
-                FilterChip(
-                    selected = searchType == it,
-                    onClick = { searchType = it },
-                    label = { Text(it) },
-                    colors = chipColors()
-                )
-            }
-        }
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    listOf("همه", "درآمد", "هزینه").forEach {
+                                        FilterChip(
+                                            selected = searchType == it,
+                                            onClick = { searchType = it },
+                                            label = { Text(it) },
+                                            colors = chipColors()
+                                        )
+                                    }
+                                }
 
-        OutlinedTextField(
-            value = searchAmount,
-            onValueChange = {
-                searchAmount = normalizeNumber(it)
-                    .filter { c -> c.isDigit() || c == '.' }
-            },
-            label = { Text("جستجو بر اساس مبلغ") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number
-            ),
-            singleLine = true,
-            textStyle = rtlTextStyle,
-            colors = fieldColors()
-        )
+                                OutlinedTextField(
+                                    value = searchAmount,
+                                    onValueChange = {
+                                        searchAmount = normalizeNumber(it)
+                                            .filter { c -> c.isDigit() || c == '.' }
+                                    },
+                                    label = { Text("جستجو بر اساس مبلغ") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    singleLine = true,
+                                    textStyle = rtlTextStyle,
+                                    colors = fieldColors()
+                                )
 
-        OutlinedTextField(
-            value = startDate,
-            onValueChange = {
-                startDate = normalizeNumber(it)
-                    .filter { c -> c.isDigit() || c == '/' }
-            },
-            label = { Text("از تاریخ شمسی") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text
-            ),
-            singleLine = true,
-            textStyle = rtlTextStyle,
-            colors = fieldColors()
-        )
+                                OutlinedTextField(
+                                    value = startDate,
+                                    onValueChange = {
+                                        startDate = normalizeNumber(it)
+                                            .filter { c -> c.isDigit() || c == '/' }
+                                    },
+                                    label = { Text("از تاریخ شمسی") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Text
+                                    ),
+                                    singleLine = true,
+                                    textStyle = rtlTextStyle,
+                                    colors = fieldColors()
+                                )
 
-        OutlinedTextField(
-            value = endDate,
-            onValueChange = {
-                endDate = normalizeNumber(it)
-                    .filter { c -> c.isDigit() || c == '/' }
-            },
-            label = { Text("تا تاریخ شمسی") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text
-            ),
-            singleLine = true,
-            textStyle = rtlTextStyle,
-            colors = fieldColors()
-        )
+                                OutlinedTextField(
+                                    value = endDate,
+                                    onValueChange = {
+                                        endDate = normalizeNumber(it)
+                                            .filter { c -> c.isDigit() || c == '/' }
+                                    },
+                                    label = { Text("تا تاریخ شمسی") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Text
+                                    ),
+                                    singleLine = true,
+                                    textStyle = rtlTextStyle,
+                                    colors = fieldColors()
+                                )
 
-        TextButton(
-            onClick = {
-                searchType = "همه"
-                searchAmount = ""
-                startDate = ""
-                endDate = ""
-            }
-        ) {
-            Text("پاک کردن فیلترها")
-        }
-    }
-                }
-                
-                
+                                TextButton(
+                                    onClick = {
+                                        searchType = "همه"
+                                        searchAmount = ""
+                                        startDate = ""
+                                        endDate = ""
+                                    }
+                                ) {
+                                    Text("پاک کردن فیلترها")
+                                }
+                            }
+                        }
+
                         Spacer(Modifier.height(9.dp))
 
                         Text(
@@ -1497,6 +1490,7 @@ Text(
                             )
                         }
                     }
+
 
                     // ====================================
                     // نرخ دلار
