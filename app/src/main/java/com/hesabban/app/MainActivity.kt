@@ -1144,7 +1144,7 @@ Row(
     )
 }
 
-Spacer(Modifier.height(25.dp))
+Spacer(Modifier.height(80.dp))
 
 Button(
     onClick = registerTransaction,
