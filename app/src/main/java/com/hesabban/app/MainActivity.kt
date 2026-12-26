@@ -1142,7 +1142,30 @@ Row(
                             )
                         }
                     }
-    
+    Spacer(Modifier.height(12.dp))
+
+Button(
+    onClick = registerTransaction,
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 4.dp)
+        .height(56.dp),
+    shape = RoundedCornerShape(18.dp),
+    colors = ButtonDefaults.buttonColors(
+        containerColor = Blue,
+        contentColor = Color.White
+    ),
+    elevation = ButtonDefaults.buttonElevation(
+        defaultElevation = 10.dp,
+        pressedElevation = 3.dp
+    )
+) {
+    Text(
+        text = "ثبت تراکنش   ✓",
+        fontSize = 19.sp,
+        fontWeight = FontWeight.ExtraBold
+    )
+}
                     
                     // ====================================
                     // گزارش کلی
