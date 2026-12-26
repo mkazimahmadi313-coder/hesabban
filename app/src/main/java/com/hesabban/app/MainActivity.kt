@@ -2583,11 +2583,12 @@ private fun MonthBarItem(
                 strokeWidth = 1.5f
             )
 
+            // درآمد سمت راست
             if (summary.income > 0) {
                 drawRoundRect(
                     color = IncomeGreen,
                     topLeft = Offset(
-                        gap,
+                        gap * 2 + barWidth,
                         size.height - incomeHeight
                     ),
                     size = Size(barWidth, incomeHeight),
@@ -2596,11 +2597,12 @@ private fun MonthBarItem(
                 )
             }
 
+            // هزینه سمت چپ
             if (summary.expense > 0) {
                 drawRoundRect(
                     color = ExpenseRed,
                     topLeft = Offset(
-                        gap * 2 + barWidth,
+                        gap,
                         size.height - expenseHeight
                     ),
                     size = Size(barWidth, expenseHeight),
