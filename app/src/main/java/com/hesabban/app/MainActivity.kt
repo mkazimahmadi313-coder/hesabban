@@ -1367,19 +1367,19 @@ Text(
                             colors = CardDefaults.cardColors(
                                 containerColor = SurfaceCard
                             )
-                        ) {
-                            Column(
-                                Modifier.padding(11.dp),
-                                verticalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
+                        )
 
-                                Text(
-                                    "نوع تراکنش",
-                                    modifier = Modifier.fillMaxWidth(),
-                                    textAlign = TextAlign.End,
-                                    color = Blue,
-                                    fontWeight = FontWeight.Bold
-                                )
+                        Box(
+    modifier = Modifier.fillMaxWidth(),
+    contentAlignment = Alignment.CenterEnd
+) {
+    Text(
+        "نوع تراکنش",
+        color = Blue,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Right
+    )
+                        }
 
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(5.dp)
