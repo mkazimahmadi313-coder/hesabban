@@ -899,14 +899,13 @@ fun HesabBanScreen() {
 
             // محتوای قابل اسکرول
 
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 13.dp, vertical = 8.dp)
-                    .padding(bottom = 8.dp)
-
-                when (page) {
+Column(
+    Modifier
+        .weight(1f)
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 13.dp, vertical = 8.dp)
+        .padding(bottom = 8.dp)
+) {
 
                     // ====================================
                     // خانه و ثبت تراکنش
